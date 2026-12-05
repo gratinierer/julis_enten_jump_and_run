@@ -14,6 +14,7 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 | Date | Kind | Reviewed | By | Findings | Notes |
 |---|---|---|---|---|---|
 | 2026-12-05T00:00 | review | 17c429946e3e | claude-haiku-5-5 (dispatched; story authored by claude-opus-5-5, orchestrated by claude-opus-5-5) | 8 new (2 advisory) | full: first pass; auto round 1; same vendor family, weaker independence (reviewer chosen by user); security skipped: header (SECURITY_RULES.md unfilled skeleton) and no Accepted ADR, rules axis ran nothing |
+| 2026-12-05T00:30 | walkthrough | 7844f7a | claude-opus-5-5 (address-story-review-findings auto) | 0 new, 6 resolved, 0 still open | auto walkthrough, not a review pass |
 
 ## Findings
 
