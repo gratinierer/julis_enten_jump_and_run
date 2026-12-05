@@ -254,7 +254,8 @@ Zeichnungen tauschen.
   geprüft auch 667 × 375.
 - **Leben**: Start eines Levels/Bosskampfs mit 3 Leben; Treffer → 1 Leben weg,
   2 s Schutz (blinkend); Abgrund → 1 Leben weg, Neustart am Levelanfang
-  bzw. letzter sicherer Stelle (Level-Daten). 0 Leben → Figurenwahl desselben
+  bzw. letzter sicherer Stelle (Level-Daten); in der Schutzzeit nach einem
+  Treffer kostet ein Sturz kein Leben, nur zurück an die sichere Stelle. 0 Leben → Figurenwahl desselben
   Levels, Taler dieses Levels verfallen.
 - **Extraleben**: jedes Mal, wenn der dauerhafte Talerstand eine neue
   Hunderterschwelle erreicht, +1 Leben. Eine Schwelle zählt nur einmal, auch

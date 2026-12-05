@@ -9,7 +9,7 @@ Das Level wird gefährlich: Abgründe und die Rennschnecke kosten Leben, Draufsp
 
 ## Acceptance criteria
 
-- [ ] Sturz in einen Abgrund: 1 Leben weg, Neustart am Levelanfang bzw. an der letzten sicheren Stelle aus den Level-Daten
+- [ ] Sturz in einen Abgrund: 1 Leben weg, Neustart am Levelanfang bzw. an der letzten sicheren Stelle aus den Level-Daten; in der Schutzzeit nach einem Treffer kein Lebensverlust, nur zurück an die sichere Stelle
 - [ ] Rennschnecke läuft; Sprung von oben besiegt sie mit Abprall; seitliche Berührung kostet 1 Leben
 - [ ] Nach einem Treffer 2 s Schutz mit Blinken, in der Zeit kein weiterer Lebensverlust
 - [ ] Start mit 3 Leben; Herzen oben links im HUD (Safe-Area beachtet)
