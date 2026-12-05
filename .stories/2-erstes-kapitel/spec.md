@@ -7,7 +7,12 @@ Frame und Klärungen: [story.md](story.md) · Entscheidungsübersicht: [map.md](
 
 Quellen: `story.md` (Frame, Clarifications) und die `## Answer`s von
 [01](issues/done/01-spiel-technik.md), [02](issues/done/02-touch-steuerung.md),
-[03](issues/done/03-grafikstil.md), [04](issues/done/04-bosskampf.md).
+[03](issues/done/03-grafikstil.md), [04](issues/done/04-bosskampf.md) sowie die Artefakte
+[01 Spike-README](artifacts/01-spiel-technik/README.md),
+[02 Mockup](artifacts/02-touch-steuerung/mockup.md),
+[03 Spike-README](artifacts/03-grafikstil/README.md),
+[04 Mockup](artifacts/04-bosskampf/mockup.md) (Spike-Code auf den lokalen
+Branches `proto/2-01-spiel-technik` und `proto/2-03-grafikstil`).
 
 ## Problem Statement
 
