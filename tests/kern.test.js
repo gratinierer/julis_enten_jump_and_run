@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { neuesSpiel, schritt, KEINE_EINGABE } from '../spiel/js/kern.js';
+import { neuesSpiel, schritt, KEINE_EINGABE, wirksameFaktoren, restSekunden } from '../spiel/js/kern.js';
+import { STOLPER_HALT, WUT_DAUER, WUT_WIRKUNG, LAUFTEMPO } from '../spiel/js/konfig.js';
 import { TESTLEVEL } from './testlevel.js';
 
 const wiederhole = (zustand, eingabe, n) => {
@@ -238,4 +239,118 @@ test('Frühere Taler zählen zur nächsten Schwelle mit', () => {
   const { z } = ereignisseIn(z0, KEINE_EINGABE, 2);
   assert.equal(z.leben, 4);
   assert.equal(z.talerDauerhaft + z.talerLevel, 105);
+});
+
+// ---------- Hitzkopf: Stolpern und Wut ----------
+
+const BODEN = [[0, 300, 1600, 60]];
+const STEINLEVEL = {
+  ...TESTLEVEL,
+  feststoffe: BODEN,
+  stolpersteine: [[120, 286, 20, 14], [220, 286, 20, 14], [320, 286, 20, 14]],
+};
+const rechts = { ...KEINE_EINGABE, rechts: true };
+const links = { ...KEINE_EINGABE, links: true };
+const mitEreignis = (z, name, eingabe, max = 900) => {
+  for (let i = 0; i < max; i++) {
+    z = schritt(z, eingabe);
+    if (z.ereignisse.includes(name)) return z;
+  }
+  assert.fail(`Ereignis ${name} blieb aus`);
+};
+// Läuft nach rechts, bis der Zähler n erreicht und der Halt vorbei ist.
+const bisStolpern = (z, n) => {
+  while (z.stolpern < n) z = mitEreignis(z, 'stolpern', rechts);
+  while (z.halt > 0) z = schritt(z, rechts);
+  return z;
+};
+const hitzkopf = (level = STEINLEVEL) => neuesSpiel(level, undefined, 'hitzkopf');
+
+test('Hitzkopf stolpert im Laufen über einen Stein: Halt und Zähler +1', () => {
+  let z = mitEreignis(hitzkopf(), 'stolpern', rechts);
+  assert.equal(z.stolpern, 1);
+  const x = z.spieler.x;
+  z = wiederhole(z, rechts, Math.round(STOLPER_HALT * 60) - 2);
+  assert.equal(z.spieler.x, x, 'steht während des Halts');
+  z = wiederhole(z, rechts, 10);
+  assert.ok(z.spieler.x > x, 'läuft danach weiter');
+});
+
+test('Über den Stein springen verhindert das Stolpern', () => {
+  const z = wiederhole(hitzkopf({ ...STEINLEVEL, stolpersteine: [[120, 286, 20, 14]] }),
+    { ...rechts, springen: true }, 80);
+  assert.ok(z.spieler.x > 150, 'ist am Stein vorbei');
+  assert.equal(z.stolpern, 0);
+  assert.ok(!z.ereignisse.includes('stolpern'));
+});
+
+test('Reicher Erpel stolpert nicht', () => {
+  const z = wiederhole(neuesSpiel(STEINLEVEL), rechts, 120);
+  assert.ok(z.spieler.x > 340, 'ist an allen Steinen vorbei');
+  assert.equal(z.stolpern, 0);
+  assert.equal(z.wut, 0);
+});
+
+test('Der dritte Stolperer löst 10 s Wut aus', () => {
+  let z = bisStolpern(hitzkopf(), 2);
+  assert.equal(z.wut, 0);
+  z = mitEreignis(z, 'wut', rechts);
+  assert.equal(restSekunden(z.wut), WUT_DAUER);
+});
+
+// Läuft in die Wut und danach auf freies Stück mit Talern.
+function inWut() {
+  let z = mitEreignis(bisStolpern(hitzkopf(), 2), 'wut', rechts);
+  while (z.halt > 0) z = schritt(z, KEINE_EINGABE);
+  return z;
+}
+
+test('In der Wut: schneller laufen und höher springen', () => {
+  const normal = hitzkopf();
+  const wuetend = inWut();
+  const x0 = wuetend.spieler.x;
+  const z = wiederhole(wuetend, rechts, 30);
+  assert.ok((z.spieler.x - x0) / 0.5 > LAUFTEMPO * 1.2, 'schneller als normal');
+  const hoehe = (start) => {
+    let h = start.spieler.y; let a = schritt(start, { ...KEINE_EINGABE, springen: true });
+    for (let i = 0; i < 60; i++) { a = schritt(a, KEINE_EINGABE); h = Math.min(h, a.spieler.y); }
+    return start.spieler.y - h;
+  };
+  const ruhig = wiederhole(normal, KEINE_EINGABE, 5);
+  const ruhigWut = wiederhole(wuetend, KEINE_EINGABE, 1);
+  assert.ok(hoehe(ruhigWut) > hoehe(ruhig) * 1.2, 'höher als normal');
+});
+
+test('In der Wut sammelt die Figur keine Taler, danach wieder', () => {
+  let z = bisStolpern(hitzkopf({ ...STEINLEVEL, taler: [[500, 270]] }), 2);
+  z = mitEreignis(z, 'wut', rechts);
+  z = wiederhole(z, rechts, 120); // läuft durch den Taler bei x = 500
+  assert.ok(z.spieler.x > 520);
+  assert.equal(z.talerLevel, 0);
+  assert.equal(z.taler[0].genommen, false);
+  while (z.wut > 0) z = schritt(z, KEINE_EINGABE);
+  z = mitEreignis(z, 'taler', links, 120); // nach der Wut zählt der Taler wieder
+  assert.equal(z.talerLevel, 1);
+});
+
+test('Nach 10 s Wut endet sie, der Zähler beginnt bei 0 und die Wirkung ist weg', () => {
+  let z = inWut();
+  const steps = z.wut;
+  assert.equal(z.stolpern, 3);
+  z = wiederhole(z, KEINE_EINGABE, steps - 1);
+  assert.equal(z.wut, 1);
+  z = schritt(z, KEINE_EINGABE);
+  assert.ok(z.ereignisse.includes('wutEnde'));
+  assert.equal(z.wut, 0);
+  assert.equal(z.stolpern, 0);
+  const x = z.spieler.x;
+  z = wiederhole(z, rechts, 60);
+  assert.ok(z.spieler.x - x < LAUFTEMPO * 1.05, 'wieder normales Tempo');
+});
+
+test('Stärkster Wert gewinnt, Wirkungen addieren sich nicht', () => {
+  const f = wirksameFaktoren([WUT_WIRKUNG, { sprung: 1.5, tempo: 1.1 }]);
+  assert.equal(f.sprung, 1.5);
+  assert.equal(f.tempo, WUT_WIRKUNG.tempo);
+  assert.deepEqual(wirksameFaktoren([]), { sprung: 1, tempo: 1 });
 });

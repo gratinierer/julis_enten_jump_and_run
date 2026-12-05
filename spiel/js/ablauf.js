@@ -2,7 +2,7 @@
 // Figurenwahl -> Level n -> Levelziel -> Figurenwahl n+1 (nach dem letzten Level: Kapitelende).
 // Alle Leben weg -> Figurenwahl desselben Levels. Das Level selbst rechnet kern.js.
 
-import { neuesSpiel, schritt } from './kern.js';
+import { neuesSpiel, schritt, restSekunden } from './kern.js';
 import { START_LEBEN, FIGUREN_WAHL, ERSTE_FIGUR } from './konfig.js';
 
 export const KEINE_MENUEEINGABE = Object.freeze({
@@ -20,12 +20,14 @@ export const FIGUREN_KARTEN = Object.freeze({
 
 const ANFANG = Object.freeze({ talerDauerhaft: 0, schwellen: 0 });
 
-// Zahlen für die kleine Anzeige (Herzen und Taler) auf Figurenwahl und im Level.
+// Zahlen für die kleine Anzeige (Herzen, Taler, Stolperzähler, Wut) auf Figurenwahl und im Level.
 function mitAnzeige(a) {
   const spiel = a.spiel;
   return {
     ...a,
     leben: spiel ? spiel.leben : START_LEBEN,
+    stolpern: spiel && spiel.figur === 'hitzkopf' ? spiel.stolpern : null, // null = kein Zähler
+    wutSekunden: spiel ? restSekunden(spiel.wut) : 0,
     taler: spiel ? spiel.talerDauerhaft + spiel.talerLevel : a.uebernahme.talerDauerhaft,
   };
 }
@@ -49,7 +51,7 @@ function waehle(a, menue) {
 function startLevel(a) {
   return {
     ...a, bildschirm: 'level', figur: a.auswahl,
-    spiel: neuesSpiel(a.kapitel[a.levelNr], a.uebernahme), ereignisse: ['levelStart'],
+    spiel: neuesSpiel(a.kapitel[a.levelNr], a.uebernahme, a.auswahl), ereignisse: ['levelStart'],
   };
 }
 

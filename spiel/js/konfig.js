@@ -20,6 +20,16 @@ export const RENNSCHNECKE = Object.freeze({ breite: 40, hoehe: 28, tempo: 70 });
 export const ABPRALL_KRAFT = 480; // Sprungkraft nach dem Draufspringen
 export const DRAUFSPRING_TOLERANZ = 10; // so tief darf die Ente-Unterkante schon in der Schnecke stecken
 
+// Hitzkopf: Stolpern und Wut
+export const STOLPER_BIS_WUT = 3; // so viele Stolperer füllen den Zähler und lösen die Wut aus
+export const STOLPER_HALT = 0.5; // Sekunden, die die Figur nach einem Stolperer anhält
+export const WUT_DAUER = 10; // Sekunden Wut
+export const WUT_WARNUNG = 3; // so viele letzte Sekunden blinkt der WUT-Balken
+// Wirkung als Faktoren auf Sprungkraft und Lauftempo. Mehrere Wirkungen (Wut, später Gadgets)
+// zählen nicht zusammen: pro Wert gilt der stärkste (siehe wirksameFaktoren in kern.js).
+export const KEINE_WIRKUNG = Object.freeze({ sprung: 1, tempo: 1 });
+export const WUT_WIRKUNG = Object.freeze({ sprung: 1.15, tempo: 1.35 });
+
 export const KAMERA_VORSPRUNG = 0.4; // Anteil der Bildbreite links der Ente
 export const KAMERA_FOLGE = 0.15; // Anteil des Abstands, den die Kamera je Schritt aufholt
 

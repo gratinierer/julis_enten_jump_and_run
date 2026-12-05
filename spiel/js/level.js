@@ -15,6 +15,8 @@ export const TESTLEVEL = {
     [320, 200], [520, 140], [540, 140], [560, 140], [960, 190], [1000, 270],
     [1620, 200], [1860, 140], [1880, 140], [2100, 270], [2150, 270], [2200, 270],
   ],
+  // Stolpersteine (nur der Hitzkopf stolpert): [x, y, breite, höhe], stehen auf dem Boden
+  stolpersteine: [[200, 286, 22, 14], [640, 286, 22, 14], [1000, 286, 22, 14], [1560, 286, 22, 14], [2000, 286, 22, 14]],
   ziel: [2330, 220, 40, 80], // Zielfahne am Levelende: [x, y, breite, höhe]
   feststoffe: [
     [0, 300, 700, 60],
@@ -36,6 +38,7 @@ export const TESTLEVEL_2 = {
   sicherePunkte: [[900, 252]],
   gegner: [{ art: 'rennschnecke', x: 1000, y: 300, links: 900, rechts: 1200 }],
   taler: [[300, 200], [340, 200], [700, 260], [1300, 180], [1340, 180]],
+  stolpersteine: [[160, 286, 22, 14], [420, 286, 22, 14], [1100, 286, 22, 14], [1500, 286, 22, 14]],
   ziel: [1730, 220, 40, 80],
   feststoffe: [
     [0, 300, 500, 60],

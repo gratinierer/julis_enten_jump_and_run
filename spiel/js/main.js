@@ -2,7 +2,7 @@
 import { neuesSpiel, SCHRITT_DAUER } from './kern.js';
 import { KAPITEL } from './level.js';
 import { neuerAblauf, ablaufSchritt, FIGUREN_KARTEN, KEINE_MENUEEINGABE } from './ablauf.js';
-import { FIGUREN_WAHL } from './konfig.js';
+import { FIGUREN_WAHL, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG } from './konfig.js';
 import { drawFigur } from './figuren.js';
 import { erstelleEingabe } from './eingabe.js';
 import { zeichne } from './renderer.js';
@@ -32,6 +32,32 @@ function zeigeTaler(stand) {
   angezeigteTaler = stand;
   talerAnzeige.textContent = `● ${stand}`;
   talerAnzeige.setAttribute('aria-label', `Taler: ${stand}`);
+}
+
+// Stolperzähler (nur Hitzkopf): ●●○ je nach Stand, null blendet ihn aus.
+const stolpernAnzeige = document.getElementById('stolpern');
+function zeigeStolpern(zaehler) {
+  stolpernAnzeige.hidden = zaehler === null;
+  if (zaehler === null) return;
+  const text = `Stolpern ${'●'.repeat(zaehler)}${'○'.repeat(Math.max(0, STOLPER_BIS_WUT - zaehler))}`;
+  if (stolpernAnzeige.textContent === text) return;
+  stolpernAnzeige.textContent = text;
+  stolpernAnzeige.setAttribute('aria-label', text);
+}
+
+// WUT-Balken rechts oben mit Sekunden (letzte Sekunden blinkend), roter Rand und grauer Talerzähler.
+const wutAnzeige = document.getElementById('wut');
+const wutText = document.getElementById('wut-text');
+const wutFuellung = document.getElementById('wut-fuellung');
+const wutRand = document.getElementById('wutrand');
+function zeigeWut(sekunden, anteil) {
+  const an = sekunden > 0;
+  wutAnzeige.hidden = !an; wutRand.hidden = !an;
+  talerAnzeige.classList.toggle('grau', an);
+  if (!an) return;
+  wutText.textContent = `WUT ${sekunden} s`;
+  wutFuellung.style.width = `${Math.round(anteil * 100)}%`;
+  wutAnzeige.classList.toggle('blinkt', sekunden <= WUT_WARNUNG);
 }
 
 // Figurenwahl und Kapitelende: DOM über dem Canvas, Texte nur per textContent.
@@ -114,6 +140,8 @@ function bild(jetzt) {
   zeigeMenue();
   zeigeLeben(ablauf.leben);
   zeigeTaler(ablauf.taler);
+  zeigeStolpern(ablauf.stolpern);
+  zeigeWut(ablauf.wutSekunden, ablauf.spiel ? ablauf.spiel.wut * SCHRITT_DAUER / WUT_DAUER : 0);
   zeichne(ctx, ablauf.spiel ?? vorschau, jetzt / 1000, ablauf.figur ?? ablauf.auswahl);
   requestAnimationFrame(bild);
 }

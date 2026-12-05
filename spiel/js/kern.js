@@ -6,6 +6,7 @@ import {
   SCHRITT_DAUER, ANSICHT, ENTE, SCHWERKRAFT, LAUFTEMPO, SPRUNGKRAFT, MAX_FALLTEMPO,
   KOJOTENZEIT, ABGRUND_TIEFE, KAMERA_VORSPRUNG, KAMERA_FOLGE,
   START_LEBEN, TALER_RADIUS, TALER_SCHWELLE, SCHUTZZEIT, RENNSCHNECKE, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
+  STOLPER_BIS_WUT, STOLPER_HALT, WUT_DAUER, KEINE_WIRKUNG, WUT_WIRKUNG,
 } from './konfig.js';
 
 export { SCHRITT_DAUER, ANSICHT };
@@ -14,8 +15,36 @@ export const KEINE_EINGABE = Object.freeze({ links: false, rechts: false, spring
 const ueberlappt = (a, b) =>
   a.x < b.x + b.b && a.x + a.b > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
+const inSchritten = (sekunden) => Math.round(sekunden / SCHRITT_DAUER);
+// Restzeit in ganzen Sekunden für die Anzeige (aufgerundet).
+export const restSekunden = (schritte) => Math.max(0, Math.ceil(schritte * SCHRITT_DAUER - 1e-9));
+
+// Wirkungen auf Sprung und Tempo: pro Wert gilt der stärkste (Wut und Gadgets addieren sich nicht).
+export function wirksameFaktoren(wirkungen) {
+  return wirkungen.reduce((m, w) => ({
+    sprung: Math.max(m.sprung, w.sprung), tempo: Math.max(m.tempo, w.tempo),
+  }), KEINE_WIRKUNG);
+}
+
+// Alle gerade aktiven Wirkungen der Figur. Ticket 12 hängt hier die Gadgets an.
+const aktiveWirkungen = (zustand) => (zustand.wut > 0 ? [WUT_WIRKUNG] : []);
+
+// Wer Taler einsammelt: die Figur (nicht in der Wut). Ticket 11 hängt hier den Trupp an.
+const talerSammler = (zustand, spieler) => (zustand.wut > 0 ? [] : [spieler]);
+
+// Nimmt alle Taler, die ein Sammler berührt; liefert die neue Liste und die Zahl neuer Taler.
+function sammleTaler(taler, sammler) {
+  let anzahl = 0;
+  const neu = taler.map((t) => {
+    if (t.genommen || !sammler.some((k) => ueberlappt(k, t))) return t;
+    anzahl += 1;
+    return { ...t, genommen: true };
+  });
+  return { taler: neu, anzahl };
+}
+
 // uebernahme: was ein Neustart behält, nämlich Taler früherer Level und schon vergebene Schwellen.
-export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0 }) {
+export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0 }, figur = 'reicherErpel') {
   const taler = (level.taler ?? []).map(([x, y]) => ({
     x: x - TALER_RADIUS, y: y - TALER_RADIUS, b: 2 * TALER_RADIUS, h: 2 * TALER_RADIUS, genommen: false,
   }));
@@ -24,8 +53,10 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     art: g.art, x: g.x, y: g.y - RENNSCHNECKE.hoehe, b: RENNSCHNECKE.breite, h: RENNSCHNECKE.hoehe,
     links: g.links, rechts: g.rechts, richtung: 1, lebt: true,
   }));
+  const stolpersteine = (level.stolpersteine ?? []).map(([x, y, b, h]) => ({ x, y, b, h, gestolpert: false }));
   return {
     quelle: level,
+    figur,
     level: { breite: level.breite, hoehe: level.hoehe, start: level.start, feststoffe },
     ansicht: ANSICHT,
     spieler: {
@@ -40,7 +71,11 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     schutz: 0, // verbleibende Schutzzeit in Sekunden
     sicher: level.start,
     gegner,
-    ereignisse: [], // was in diesem Schritt geschah: 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
+    stolpersteine, // sichtbare Steine am Boden; jeder lässt den Hitzkopf nur einmal stolpern
+    stolpern: 0, // Stolperzähler (nur Hitzkopf)
+    halt: 0, // verbleibende Schritte, in denen die Figur nach einem Stolperer steht
+    wut: 0, // verbleibende Wut-Schritte (restSekunden für die Anzeige)
+    ereignisse: [], // was in diesem Schritt geschah: 'stolpern', 'wut', 'wutEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
     ziel: level.ziel ? { x: level.ziel[0], y: level.ziel[1], b: level.ziel[2], h: level.ziel[3] } : null,
     ausgang: null, // null = läuft; 'ziel' = Levelziel erreicht; 'verloren' = alle Leben weg (danach rechnet schritt nicht mehr)
     kamera: { x: 0 },
@@ -72,15 +107,18 @@ export function schritt(zustand, eingabe) {
   const { level, ansicht } = zustand;
   const s = { ...zustand.spieler };
 
-  s.vx = ((eingabe.rechts ? 1 : 0) - (eingabe.links ? 1 : 0)) * LAUFTEMPO;
+  const faktor = wirksameFaktoren(aktiveWirkungen(zustand));
+  const steht = zustand.halt > 0; // nach einem Stolperer kurz stehen
+  const springen = eingabe.springen && !steht;
+  s.vx = steht ? 0 : ((eingabe.rechts ? 1 : 0) - (eingabe.links ? 1 : 0)) * LAUFTEMPO * faktor.tempo;
   if (s.vx !== 0) s.blick = Math.sign(s.vx);
 
   s.luftzeit = s.amBoden ? 0 : s.luftzeit + dt;
-  if (eingabe.springen && !s.sprungGehalten && s.luftzeit <= KOJOTENZEIT) {
-    s.vy = -SPRUNGKRAFT;
+  if (springen && !s.sprungGehalten && s.luftzeit <= KOJOTENZEIT) {
+    s.vy = -SPRUNGKRAFT * faktor.sprung;
     s.luftzeit = KOJOTENZEIT + 1; // kein zweiter Sprung
   }
-  s.sprungGehalten = eingabe.springen;
+  s.sprungGehalten = springen;
   s.vy = Math.min(s.vy + SCHWERKRAFT * dt, MAX_FALLTEMPO);
 
   // Achsen getrennt bewegen, damit Wände und Böden sauber unterscheidbar sind.
@@ -121,16 +159,28 @@ export function schritt(zustand, eingabe) {
   });
 
   // Taler einsammeln; jede neue Hunderterschwelle des Gesamtstands gibt ein Extraleben.
-  let talerLevel = zustand.talerLevel;
-  const taler = zustand.taler.map((t) => {
-    if (t.genommen || !ueberlappt(s, t)) return t;
-    talerLevel += 1; ereignisse.push('taler');
-    return { ...t, genommen: true };
-  });
+  const gesammelt = sammleTaler(zustand.taler, talerSammler(zustand, s));
+  const taler = gesammelt.taler;
+  const talerLevel = zustand.talerLevel + gesammelt.anzahl;
+  for (let i = 0; i < gesammelt.anzahl; i++) ereignisse.push('taler');
   let schwellen = zustand.schwellen;
   const erreicht = Math.floor((zustand.talerDauerhaft + talerLevel) / TALER_SCHWELLE);
   if (erreicht > schwellen) {
     leben += erreicht - schwellen; schwellen = erreicht; ereignisse.push('extraleben');
+  }
+
+  // Hitzkopf: über einen Stolperstein laufen gibt einen Stolperer, der dritte löst die Wut aus.
+  let { stolpern, halt, wut } = zustand;
+  halt = Math.max(0, halt - 1);
+  const stolpersteine = zustand.stolpersteine.map((st) => {
+    if (zustand.figur !== 'hitzkopf' || wut > 0 || st.gestolpert || !s.amBoden || !ueberlappt(s, st)) return st;
+    stolpern += 1; halt = inSchritten(STOLPER_HALT); ereignisse.push('stolpern');
+    if (stolpern >= STOLPER_BIS_WUT) { wut = inSchritten(WUT_DAUER); ereignisse.push('wut'); }
+    return { ...st, gestolpert: true };
+  });
+  if (zustand.wut > 0 && wut === zustand.wut) { // Wut läuft (nicht gerade neu begonnen)
+    wut -= 1;
+    if (wut === 0) { stolpern = 0; ereignisse.push('wutEnde'); }
   }
 
   // Ausgang: alle Leben weg (der Ablauf geht zur Figurenwahl) oder Ziel erreicht.
@@ -143,5 +193,5 @@ export function schritt(zustand, eingabe) {
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
   const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
 
-  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, ausgang, ereignisse };
+  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, stolpersteine, stolpern, halt, wut, ausgang, ereignisse };
 }

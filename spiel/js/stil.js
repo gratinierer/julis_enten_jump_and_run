@@ -126,6 +126,16 @@ function abgrundkanteRoh(ctx, x, y, h, seite) {
   ctx.fillRect(x - 2, y + 10, 4, 4);
 }
 
+// Stolperstein: grauer, runder Brocken mit hellem Rand oben und dunkler Kante unten
+function stolpersteinRoh(ctx, x, y, w, h) {
+  ctx.fillStyle = '#5b5f6b';
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y + h, w / 2 + 2, h, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#8d93a3';
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y + h, w / 2, h - 2, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#b9bfcf';
+  ctx.beginPath(); ctx.ellipse(x + w * 0.4, y + h * 0.45, w * 0.2, h * 0.18, -0.3, 0, TAU); ctx.fill();
+}
+
 // Taler mit Logo. Das Logo ist ein schlichtes eigenes Symbol (ein „J“) und nur ein
 // Platzhalter, bis Julian ein eigenes entwirft: nur logoZeichnen() austauschen.
 function logoZeichnen(ctx, cx, cy, r, breite) {
@@ -167,6 +177,9 @@ export const STIL = {
   },
   boden(ctx, x, y, w, h) { pixelig(ctx, x, y, w, h, KACHEL_BLOCK, (o) => bodenRoh(o, x, y, w, h)); },
   plattform(ctx, x, y, w, h) { pixelig(ctx, x, y, w, h, KACHEL_BLOCK, (o) => plattformRoh(o, x, y, w, h)); },
+  stolperstein(ctx, x, y, w, h) {
+    pixelig(ctx, x - 4, y - 2, w + 8, h + 4, KACHEL_BLOCK, (o) => stolpersteinRoh(o, x, y, w, h));
+  },
   taler(ctx, cx, cy, r, t) {
     pixelig(ctx, cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, KACHEL_BLOCK, (o) => talerRoh(o, cx, cy, r, t));
   },

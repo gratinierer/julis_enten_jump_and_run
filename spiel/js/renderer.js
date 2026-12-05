@@ -24,6 +24,10 @@ function zeichneKacheln(ctx, level, kameraX, ansicht) {
   }
 }
 
+function zeichneSteine(ctx, steine, kameraX, ansicht) {
+  for (const st of steine) if (sichtbar(st, kameraX, ansicht)) STIL.stolperstein(ctx, st.x, st.y, st.b, st.h);
+}
+
 function zeichneGegner(ctx, gegner, kameraX, ansicht, zeit) {
   for (const g of gegner) {
     if (!g.lebt || !sichtbar(g, kameraX, ansicht)) continue;
@@ -51,9 +55,16 @@ function zeichneZiel(ctx, ziel, kameraX, ansicht) {
 // Geschützt: die Ente blinkt (abwechselnd sichtbar und unsichtbar).
 const blinktAus = (schutz) => schutz > 0 && Math.floor(schutz / BLINK_PERIODE) % 2 === 1;
 
-function zeichneEnte(ctx, s, zeit, figur) {
-  const zustand = { t: zeit, walk: s.vx !== 0 && s.amBoden, face: s.blick, angry: false };
+function zeichneEnte(ctx, s, zeit, figur, wuetend) {
+  const zustand = { t: zeit, walk: s.vx !== 0 && s.amBoden, face: s.blick, angry: wuetend };
   drawFigur(ctx, figur, s.x + s.b / 2, s.y + s.h, FIGUREN_GROESSE, zustand);
+}
+
+// Kurzer Hinweis über der stehenden Figur nach einem Stolperer.
+function zeichneStolperText(ctx, s) {
+  ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+  ctx.lineWidth = 4; ctx.strokeStyle = '#1d1b2e'; ctx.fillStyle = '#fff';
+  ctx.strokeText('Stolper!', s.x + s.b / 2, s.y - 8); ctx.fillText('Stolper!', s.x + s.b / 2, s.y - 8);
 }
 
 // zeit: Sekunden seit Start (nur für Animation; der Kern kennt keine Uhr).
@@ -65,8 +76,10 @@ export function zeichne(ctx, zustand, zeit = 0, figur = 'reicherErpel') {
   ctx.translate(-Math.round(kamera.x), 0);
   zeichneKacheln(ctx, level, kamera.x, ansicht);
   zeichneZiel(ctx, zustand.ziel, kamera.x, ansicht);
+  zeichneSteine(ctx, zustand.stolpersteine, kamera.x, ansicht);
   zeichneTaler(ctx, zustand.taler, kamera.x, ansicht, zeit);
   zeichneGegner(ctx, zustand.gegner, kamera.x, ansicht, zeit);
-  if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit, figur);
+  if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit, figur, zustand.wut > 0);
+  if (zustand.halt > 0) zeichneStolperText(ctx, zustand.spieler);
   ctx.restore();
 }

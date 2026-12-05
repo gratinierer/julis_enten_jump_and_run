@@ -108,3 +108,10 @@ test('Am Kapitelende beginnt Bestätigen von vorn', () => {
   assert.equal(a.levelNr, 0);
   assert.equal(a.taler, 0);
 });
+
+test('Stolperzähler in der Anzeige nur beim Hitzkopf', () => {
+  const wahl = (karte) => ablaufSchritt(starte(neuerAblauf([TESTLEVEL]), menue({ karte })), KEINE_EINGABE);
+  assert.equal(wahl('hitzkopf').stolpern, 0);
+  assert.equal(wahl('reicherErpel').stolpern, null);
+  assert.equal(wahl('hitzkopf').wutSekunden, 0);
+});
