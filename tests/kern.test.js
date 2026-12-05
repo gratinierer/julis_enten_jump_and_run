@@ -529,3 +529,11 @@ test('Gadget verfällt am Levelende', () => {
   assert.equal(z.ausgang, 'ziel');
   assert.equal(z.gadget, null);
 });
+
+test('Ein Sprung meldet das Ereignis „sprung“ genau einmal', () => {
+  let z = wiederhole(neuesSpiel(TESTLEVEL), KEINE_EINGABE, 5);
+  z = schritt(z, { ...KEINE_EINGABE, springen: true });
+  assert.ok(z.ereignisse.includes('sprung'));
+  z = schritt(z, { ...KEINE_EINGABE, springen: true });
+  assert.ok(!z.ereignisse.includes('sprung'));
+});

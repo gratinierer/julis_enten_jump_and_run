@@ -117,7 +117,7 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     stolpern: 0, // Stolperzähler (nur Hitzkopf)
     halt: 0, // verbleibende Schritte, in denen die Figur nach einem Stolperer steht
     wut: 0, // verbleibende Wut-Schritte (restSekunden für die Anzeige)
-    ereignisse: [], // was in diesem Schritt geschah: 'stolpern', 'wut', 'wutEnde', 'rufErhalten', 'trupp', 'truppEnde', 'erfinder', 'gadgetGewaehlt', 'gadgetEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
+    ereignisse: [], // was in diesem Schritt geschah: 'sprung', 'stolpern', 'wut', 'wutEnde', 'rufErhalten', 'trupp', 'truppEnde', 'erfinder', 'gadgetGewaehlt', 'gadgetEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
     ziel: level.ziel ? { x: level.ziel[0], y: level.ziel[1], b: level.ziel[2], h: level.ziel[3] } : null,
     ausgang: null, // null = läuft; 'ziel' = Levelziel erreicht; 'verloren' = alle Leben weg (danach rechnet schritt nicht mehr)
     neffen, // feste Begegnung mit den drei Neffen (null = keine); gibt genau 1 Ruf
@@ -157,6 +157,7 @@ export function schritt(zustand, eingabe) {
   const s = { ...zustand.spieler };
 
   const faktor = wirksameFaktoren(aktiveWirkungen(zustand));
+  const ereignisse = [];
   const steht = zustand.halt > 0; // nach einem Stolperer kurz stehen
   const springen = eingabe.springen && !steht;
   s.vx = steht ? 0 : ((eingabe.rechts ? 1 : 0) - (eingabe.links ? 1 : 0)) * LAUFTEMPO * faktor.tempo;
@@ -166,6 +167,7 @@ export function schritt(zustand, eingabe) {
   if (springen && !jetpackAktiv(zustand) && !s.sprungGehalten && s.luftzeit <= KOJOTENZEIT) {
     s.vy = -SPRUNGKRAFT * faktor.sprung;
     s.luftzeit = KOJOTENZEIT + 1; // kein zweiter Sprung
+    ereignisse.push('sprung');
   }
   s.sprungGehalten = springen;
   if (jetpackAktiv(zustand) && springen) s.vy = Math.max(s.vy - JETPACK_SCHUB * dt, -JETPACK_STEIGTEMPO);
@@ -189,7 +191,6 @@ export function schritt(zustand, eingabe) {
   let leben = zustand.leben;
   let schutz = Math.max(0, zustand.schutz - dt);
   let sicher = zustand.sicher;
-  const ereignisse = [];
   if (s.amBoden) sicher = sichereStelle(level, zustand.quelle, s.x);
 
   if (s.y > level.hoehe + ABGRUND_TIEFE) {

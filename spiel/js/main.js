@@ -4,6 +4,7 @@ import { KAPITEL, BOSS_ARENA } from './level.js';
 import { neuerAblauf, ablaufSchritt, setzePause, imBoss, FIGUREN_KARTEN, GADGET_KARTEN, GADGET_ANZEIGE, KEINE_MENUEEINGABE } from './ablauf.js';
 import { FIGUREN_WAHL, RAEUBER_TREFFER, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG,
   GADGET_WAHL, GADGET_DAUER, GADGET_WARNUNG, JETPACK_HINWEIS_DAUER } from './konfig.js';
+import { starteAudio, spielEreignisse } from './sound.js';
 import { drawFigur } from './figuren.js';
 import { erstelleEingabe } from './eingabe.js';
 import { knopfLayout } from './knoepfe.js';
@@ -182,7 +183,7 @@ function vollbild() {
 }
 function beiLosGeste() {
   vollbild();
-  // Ticket 15: hier die Audio-Wiedergabe starten.
+  starteAudio(); // Browser erlauben Ton erst nach der ersten Nutzergeste
 }
 
 losKnopf.addEventListener('click', () => { beiLosGeste(); menueEingabe.bestaetigen = true; });
@@ -254,6 +255,7 @@ function bild(jetzt) {
   while (rest >= SCHRITT_DAUER) {
     const vorher = ablauf.bildschirm;
     ablauf = ablaufSchritt(ablauf, eingabe, menueEingabe);
+    spielEreignisse(ablauf.ereignisse);
     menueEingabe = { ...KEINE_MENUEEINGABE };
     rest -= SCHRITT_DAUER;
     if (ablauf.bildschirm !== vorher) break; // Bildschirmwechsel zuerst anzeigen
