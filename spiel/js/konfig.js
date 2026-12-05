@@ -79,6 +79,7 @@ export const RAEUBER_SCHUTZ = 1.5; // Sekunden blinkend, unverwundbar und harmlo
 export const BOSS_TALER_PRO_TREFFER = 5; // Taler aus dem Beutesack je Treffer
 export const BOSS_TALER_MAX = 30; // höchstens so viele Taler im ganzen Kampf
 export const BOSS_TALER_ABSTAND = 26; // Abstand der herausfallenden Taler
+export const BOSS_TALER_SCHWEBE = 6; // so hoch über dem Boden schweben die Beute-Taler
 export const BOSS_RUECKSTOSS = 300; // kleiner Hüpfer der Ente nach einem Treffer
 export const RAEUBER_FOLGE = Object.freeze(['derFlinke', 'derWerfer', 'derDicke']);
 export const RAEUBER_MASSE = Object.freeze({ // Hitbox je Räuber
