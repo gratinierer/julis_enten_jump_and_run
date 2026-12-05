@@ -17,6 +17,8 @@ export const TESTLEVEL = {
   ],
   // Stolpersteine (nur der Hitzkopf stolpert): [x, y, breite, höhe], stehen auf dem Boden
   stolpersteine: [[200, 286, 22, 14], [640, 286, 22, 14], [1000, 286, 22, 14], [1560, 286, 22, 14], [2000, 286, 22, 14]],
+  // Neffen-Begegnung: [x, y] Mitte und Boden; gibt genau 1 Pfadfinder-Ruf
+  neffen: [400, 300],
   ziel: [2330, 220, 40, 80], // Zielfahne am Levelende: [x, y, breite, höhe]
   feststoffe: [
     [0, 300, 700, 60],

@@ -2,7 +2,7 @@
 import { neuesSpiel, SCHRITT_DAUER } from './kern.js';
 import { KAPITEL } from './level.js';
 import { neuerAblauf, ablaufSchritt, FIGUREN_KARTEN, KEINE_MENUEEINGABE } from './ablauf.js';
-import { FIGUREN_WAHL, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG } from './konfig.js';
+import { FIGUREN_WAHL, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG } from './konfig.js';
 import { drawFigur } from './figuren.js';
 import { erstelleEingabe } from './eingabe.js';
 import { zeichne } from './renderer.js';
@@ -58,6 +58,24 @@ function zeigeWut(sekunden, anteil) {
   wutText.textContent = `WUT ${sekunden} s`;
   wutFuellung.style.width = `${Math.round(anteil * 100)}%`;
   wutAnzeige.classList.toggle('blinkt', sekunden <= WUT_WARNUNG);
+}
+
+// TRUPP-Balken unter dem WUT-Balken (letzte Sekunden blinkend) und der RUF-Knopf:
+// grau ohne Ruf, leuchtend mit Ruf, Ring mit Restzeit solange der Trupp sammelt.
+const truppAnzeige = document.getElementById('trupp');
+const truppText = document.getElementById('trupp-text');
+const truppFuellung = document.getElementById('trupp-fuellung');
+const rufKnopf = document.querySelector('.knopf[data-taste=ruf]');
+function zeigeTrupp(sekunden, anteil, rufBereit) {
+  const an = sekunden > 0;
+  truppAnzeige.hidden = !an;
+  rufKnopf.classList.toggle('bereit', rufBereit && !an);
+  rufKnopf.classList.toggle('laeuft', an);
+  rufKnopf.style.setProperty('--anteil', anteil.toFixed(3));
+  if (!an) return;
+  truppText.textContent = `TRUPP ${sekunden} s`;
+  truppFuellung.style.width = `${Math.round(anteil * 100)}%`;
+  truppAnzeige.classList.toggle('blinkt', sekunden <= TRUPP_WARNUNG);
 }
 
 // Figurenwahl und Kapitelende: DOM über dem Canvas, Texte nur per textContent.
@@ -142,6 +160,7 @@ function bild(jetzt) {
   zeigeTaler(ablauf.taler);
   zeigeStolpern(ablauf.stolpern);
   zeigeWut(ablauf.wutSekunden, ablauf.spiel ? ablauf.spiel.wut * SCHRITT_DAUER / WUT_DAUER : 0);
+  zeigeTrupp(ablauf.truppSekunden, ablauf.spiel ? ablauf.spiel.trupp * SCHRITT_DAUER / TRUPP_DAUER : 0, ablauf.rufBereit);
   zeichne(ctx, ablauf.spiel ?? vorschau, jetzt / 1000, ablauf.figur ?? ablauf.auswahl);
   requestAnimationFrame(bild);
 }

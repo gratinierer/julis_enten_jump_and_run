@@ -7,10 +7,11 @@ import {
   KOJOTENZEIT, ABGRUND_TIEFE, KAMERA_VORSPRUNG, KAMERA_FOLGE,
   START_LEBEN, TALER_RADIUS, TALER_SCHWELLE, SCHUTZZEIT, RENNSCHNECKE, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
   STOLPER_BIS_WUT, STOLPER_HALT, WUT_DAUER, KEINE_WIRKUNG, WUT_WIRKUNG,
+  TRUPP_DAUER, TRUPP_RADIUS_FIGUREN, NEFFEN_BREITE, NEFFEN_HOEHE,
 } from './konfig.js';
 
 export { SCHRITT_DAUER, ANSICHT };
-export const KEINE_EINGABE = Object.freeze({ links: false, rechts: false, springen: false });
+export const KEINE_EINGABE = Object.freeze({ links: false, rechts: false, springen: false, ruf: false });
 
 const ueberlappt = (a, b) =>
   a.x < b.x + b.b && a.x + a.b > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -29,14 +30,24 @@ export function wirksameFaktoren(wirkungen) {
 // Alle gerade aktiven Wirkungen der Figur. Ticket 12 hängt hier die Gadgets an.
 const aktiveWirkungen = (zustand) => (zustand.wut > 0 ? [WUT_WIRKUNG] : []);
 
-// Wer Taler einsammelt: die Figur (nicht in der Wut). Ticket 11 hängt hier den Trupp an.
-const talerSammler = (zustand, spieler) => (zustand.wut > 0 ? [] : [spieler]);
+// Wer Taler einsammelt: die Figur (nicht in der Wut) und der Trupp (auch in der Wut).
+// Ein Sammler ist eine Funktion: erreicht er diesen Taler?
+function talerSammler(zustand, spieler) {
+  const sammler = zustand.wut > 0 ? [] : [(t) => ueberlappt(spieler, t)];
+  if (zustand.trupp > 0) {
+    const radius = TRUPP_RADIUS_FIGUREN * ENTE.hoehe;
+    const mx = spieler.x + spieler.b / 2;
+    const my = spieler.y + spieler.h / 2;
+    sammler.push((t) => Math.hypot(t.x + t.b / 2 - mx, t.y + t.h / 2 - my) <= radius);
+  }
+  return sammler;
+}
 
-// Nimmt alle Taler, die ein Sammler berührt; liefert die neue Liste und die Zahl neuer Taler.
+// Nimmt alle Taler, die ein Sammler erreicht; liefert die neue Liste und die Zahl neuer Taler.
 function sammleTaler(taler, sammler) {
   let anzahl = 0;
   const neu = taler.map((t) => {
-    if (t.genommen || !sammler.some((k) => ueberlappt(k, t))) return t;
+    if (t.genommen || !sammler.some((erreicht) => erreicht(t))) return t;
     anzahl += 1;
     return { ...t, genommen: true };
   });
@@ -54,6 +65,9 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     links: g.links, rechts: g.rechts, richtung: 1, lebt: true,
   }));
   const stolpersteine = (level.stolpersteine ?? []).map(([x, y, b, h]) => ({ x, y, b, h, gestolpert: false }));
+  const neffen = level.neffen
+    ? { x: level.neffen[0] - NEFFEN_BREITE / 2, y: level.neffen[1] - NEFFEN_HOEHE, b: NEFFEN_BREITE, h: NEFFEN_HOEHE, getroffen: false }
+    : null;
   return {
     quelle: level,
     figur,
@@ -75,9 +89,13 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     stolpern: 0, // Stolperzähler (nur Hitzkopf)
     halt: 0, // verbleibende Schritte, in denen die Figur nach einem Stolperer steht
     wut: 0, // verbleibende Wut-Schritte (restSekunden für die Anzeige)
-    ereignisse: [], // was in diesem Schritt geschah: 'stolpern', 'wut', 'wutEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
+    ereignisse: [], // was in diesem Schritt geschah: 'stolpern', 'wut', 'wutEnde', 'rufErhalten', 'trupp', 'truppEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
     ziel: level.ziel ? { x: level.ziel[0], y: level.ziel[1], b: level.ziel[2], h: level.ziel[3] } : null,
     ausgang: null, // null = läuft; 'ziel' = Levelziel erreicht; 'verloren' = alle Leben weg (danach rechnet schritt nicht mehr)
+    neffen, // feste Begegnung mit den drei Neffen (null = keine); gibt genau 1 Ruf
+    ruf: 0, // verfügbare Pfadfinder-Rufe (0 oder 1)
+    trupp: 0, // verbleibende Schritte, in denen der Trupp Taler sammelt
+    rufGehalten: false, // Ruf-Taste im letzten Schritt gedrückt (Auslösung nur bei frischem Druck)
     kamera: { x: 0 },
   };
 }
@@ -169,6 +187,18 @@ export function schritt(zustand, eingabe) {
     leben += erreicht - schwellen; schwellen = erreicht; ereignisse.push('extraleben');
   }
 
+  // Neffen treffen gibt einen Ruf; frischer Druck auf RUF ruft den Trupp (nur ohne laufenden Trupp).
+  let { neffen, ruf, trupp } = zustand;
+  if (neffen && !neffen.getroffen && ueberlappt(s, neffen)) {
+    neffen = { ...neffen, getroffen: true }; ruf += 1; ereignisse.push('rufErhalten');
+  }
+  if (eingabe.ruf && !zustand.rufGehalten && ruf > 0 && trupp === 0) {
+    ruf -= 1; trupp = inSchritten(TRUPP_DAUER); ereignisse.push('trupp');
+  } else if (trupp > 0 && zustand.trupp > 0) { // Trupp läuft (nicht gerade neu gerufen)
+    trupp -= 1;
+    if (trupp === 0) ereignisse.push('truppEnde');
+  }
+
   // Hitzkopf: über einen Stolperstein laufen gibt einen Stolperer, der dritte löst die Wut aus.
   let { stolpern, halt, wut } = zustand;
   halt = Math.max(0, halt - 1);
@@ -193,5 +223,5 @@ export function schritt(zustand, eingabe) {
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
   const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
 
-  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, stolpersteine, stolpern, halt, wut, ausgang, ereignisse };
+  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, stolpersteine, stolpern, halt, wut, neffen, ruf, trupp, rufGehalten: eingabe.ruf, ausgang, ereignisse };
 }

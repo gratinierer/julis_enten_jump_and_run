@@ -30,6 +30,15 @@ export const WUT_WARNUNG = 3; // so viele letzte Sekunden blinkt der WUT-Balken
 export const KEINE_WIRKUNG = Object.freeze({ sprung: 1, tempo: 1 });
 export const WUT_WIRKUNG = Object.freeze({ sprung: 1.15, tempo: 1.35 });
 
+// Pfadfinder-Ruf: Neffen geben einen Ruf, der Trupp sammelt Taler um die Figur
+export const TRUPP_DAUER = 15; // Sekunden, die der gerufene Trupp Taler einsammelt
+export const TRUPP_WARNUNG = 3; // so viele letzte Sekunden blinkt der TRUPP-Balken
+export const TRUPP_RADIUS_FIGUREN = 2; // Sammelumkreis in Figurenhöhen (ENTE.hoehe) um die Figurenmitte
+export const NEFFEN_BREITE = 60; // Breite der Begegnungszone der drei Neffen (Hitbox, Unterkante = y)
+export const NEFFEN_HOEHE = 48;
+export const NEFFEN_GROESSE = 35; // gezeichnete Höhe eines Neffen (0,68 × FIGUREN_GROESSE)
+export const NEFFEN_FIGUREN = Object.freeze(['neffeOrange', 'neffeLila', 'neffeTuerkis']);
+
 export const KAMERA_VORSPRUNG = 0.4; // Anteil der Bildbreite links der Ente
 export const KAMERA_FOLGE = 0.15; // Anteil des Abstands, den die Kamera je Schritt aufholt
 

@@ -3,7 +3,7 @@
 // stil.js und figuren.js; hier steht nur, was wo hingezeichnet wird.
 import { STIL } from './stil.js';
 import { drawFigur } from './figuren.js';
-import { TALER_RADIUS, FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE } from './konfig.js';
+import { TALER_RADIUS, FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE, NEFFEN_GROESSE, NEFFEN_FIGUREN } from './konfig.js';
 
 const WOLKEN_PARALLAX = 0.2; // Wolken wandern langsamer als die Kamera
 
@@ -52,6 +52,23 @@ function zeichneZiel(ctx, ziel, kameraX, ansicht) {
   ctx.fillRect(ziel.x + ziel.b / 2 + 2, ziel.y, ziel.b / 2, ziel.h / 3);
 }
 
+// Die drei Neffen stehen an der Begegnung; danach laufen sie als Trupp neben der Figur.
+function zeichneNeffen(ctx, neffen, kameraX, ansicht, zeit) {
+  if (!neffen || neffen.getroffen || !sichtbar(neffen, kameraX, ansicht)) return;
+  NEFFEN_FIGUREN.forEach((id, i) => {
+    const x = neffen.x + neffen.b * (0.2 + 0.3 * i);
+    drawFigur(ctx, id, x, neffen.y + neffen.h, NEFFEN_GROESSE, { t: zeit + i, walk: false, face: -1 });
+  });
+}
+
+function zeichneTrupp(ctx, s, zeit) {
+  NEFFEN_FIGUREN.forEach((id, i) => {
+    const x = s.x + s.b / 2 - s.blick * (34 + 26 * i);
+    const huepf = Math.abs(Math.sin(zeit * 8 + i)) * 6;
+    drawFigur(ctx, id, x, s.y + s.h - huepf, NEFFEN_GROESSE, { t: zeit + i, walk: true, face: s.blick });
+  });
+}
+
 // Geschützt: die Ente blinkt (abwechselnd sichtbar und unsichtbar).
 const blinktAus = (schutz) => schutz > 0 && Math.floor(schutz / BLINK_PERIODE) % 2 === 1;
 
@@ -78,8 +95,10 @@ export function zeichne(ctx, zustand, zeit = 0, figur = 'reicherErpel') {
   zeichneZiel(ctx, zustand.ziel, kamera.x, ansicht);
   zeichneSteine(ctx, zustand.stolpersteine, kamera.x, ansicht);
   zeichneTaler(ctx, zustand.taler, kamera.x, ansicht, zeit);
+  zeichneNeffen(ctx, zustand.neffen, kamera.x, ansicht, zeit);
   zeichneGegner(ctx, zustand.gegner, kamera.x, ansicht, zeit);
   if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit, figur, zustand.wut > 0);
+  if (zustand.trupp > 0) zeichneTrupp(ctx, zustand.spieler, zeit);
   if (zustand.halt > 0) zeichneStolperText(ctx, zustand.spieler);
   ctx.restore();
 }

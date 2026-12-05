@@ -115,3 +115,22 @@ test('Stolperzähler in der Anzeige nur beim Hitzkopf', () => {
   assert.equal(wahl('reicherErpel').stolpern, null);
   assert.equal(wahl('hitzkopf').wutSekunden, 0);
 });
+
+test('Ruf und Trupp verfallen am Levelende; Enter im Level ist nur RUF', () => {
+  const RUFLEVEL = { ...LEVEL_B, neffen: [60, 300], ziel: [200, 200, 40, 100] };
+  let a = starte(neuerAblauf([RUFLEVEL, LEVEL_B]));
+  a = ablaufSchritt(a, KEINE_EINGABE);
+  assert.equal(a.rufBereit, true);
+  a = ablaufSchritt(a, { ...KEINE_EINGABE, ruf: true }, LOS); // Enter: RUF, kein Menü-Bestätigen
+  assert.equal(a.bildschirm, 'level');
+  assert.ok(a.truppSekunden > 0);
+  assert.equal(a.rufBereit, false);
+  a = ablaufSchritt(a, { ...KEINE_EINGABE, rechts: true });
+  for (let i = 0; i < 200 && a.bildschirm === 'level'; i++) a = ablaufSchritt(a, { ...KEINE_EINGABE, rechts: true });
+  assert.equal(a.bildschirm, 'wahl');
+  assert.equal(a.rufBereit, false);
+  assert.equal(a.truppSekunden, 0);
+  a = starte(a);
+  assert.equal(a.spiel.ruf, 0);
+  assert.equal(a.spiel.trupp, 0);
+});

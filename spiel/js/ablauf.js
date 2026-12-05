@@ -28,6 +28,8 @@ function mitAnzeige(a) {
     leben: spiel ? spiel.leben : START_LEBEN,
     stolpern: spiel && spiel.figur === 'hitzkopf' ? spiel.stolpern : null, // null = kein Zähler
     wutSekunden: spiel ? restSekunden(spiel.wut) : 0,
+    rufBereit: spiel ? spiel.ruf > 0 : false,
+    truppSekunden: spiel ? restSekunden(spiel.trupp) : 0,
     taler: spiel ? spiel.talerDauerhaft + spiel.talerLevel : a.uebernahme.talerDauerhaft,
   };
 }

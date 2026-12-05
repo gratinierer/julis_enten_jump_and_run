@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { neuesSpiel, schritt, KEINE_EINGABE, wirksameFaktoren, restSekunden } from '../spiel/js/kern.js';
-import { STOLPER_HALT, WUT_DAUER, WUT_WIRKUNG, LAUFTEMPO } from '../spiel/js/konfig.js';
+import { TRUPP_DAUER, STOLPER_HALT, WUT_DAUER, WUT_WIRKUNG, LAUFTEMPO } from '../spiel/js/konfig.js';
 import { TESTLEVEL } from './testlevel.js';
 
 const wiederhole = (zustand, eingabe, n) => {
@@ -353,4 +353,85 @@ test('Stärkster Wert gewinnt, Wirkungen addieren sich nicht', () => {
   assert.equal(f.sprung, 1.5);
   assert.equal(f.tempo, WUT_WIRKUNG.tempo);
   assert.deepEqual(wirksameFaktoren([]), { sprung: 1, tempo: 1 });
+});
+
+// ---- Neffen und Pfadfinder-Ruf ----
+const RUFLEVEL = {
+  ...TESTLEVEL, neffen: [60, 300], // Neffen stehen bei der Ente (Start x 40)
+  taler: [[60, 270], [100, 270], [200, 270], [400, 270]],
+};
+const RUF = { ...KEINE_EINGABE, ruf: true };
+const mitRuf = () => schritt(neuesSpiel(RUFLEVEL), KEINE_EINGABE); // Begegnung im ersten Schritt
+
+test('Neffen-Begegnung gibt genau einen Ruf, nicht mehr', () => {
+  let z = neuesSpiel(RUFLEVEL);
+  assert.equal(z.ruf, 0);
+  z = schritt(z, KEINE_EINGABE);
+  assert.equal(z.ruf, 1);
+  assert.ok(z.ereignisse.includes('rufErhalten'));
+  z = wiederhole(z, KEINE_EINGABE, 30);
+  assert.equal(z.ruf, 1);
+});
+
+test('Ohne Neffen und ohne Ruf löst RUF nichts aus', () => {
+  const z = schritt(neuesSpiel(TESTLEVEL), RUF);
+  assert.equal(z.trupp, 0);
+  assert.equal(z.ruf, 0);
+});
+
+test('RUF verbraucht den Ruf und startet den Trupp für 15 s; frischer Druck nötig', () => {
+  let z = schritt(mitRuf(), RUF);
+  assert.equal(z.ruf, 0);
+  assert.equal(restSekunden(z.trupp), TRUPP_DAUER);
+  assert.ok(z.ereignisse.includes('trupp'));
+  assert.equal(z.rufGehalten, true);
+});
+
+test('Gehaltenes RUF vor der Begegnung löst erst bei neuem Druck aus', () => {
+  let z = schritt(neuesSpiel({ ...RUFLEVEL, neffen: [300, 300] }), RUF);
+  z = wiederhole(z, RUF, 60); // hält RUF, erreicht die Neffen nicht
+  assert.equal(z.ruf, 0);
+  z = { ...z, ruf: 1, rufGehalten: true };
+  assert.equal(schritt(z, RUF).trupp, 0);
+  assert.ok(schritt(schritt(z, KEINE_EINGABE), RUF).trupp > 0);
+});
+
+test('Trupp sammelt Taler im Umkreis von 2 Figurenhöhen, ferne nicht', () => {
+  let z = schritt(mitRuf(), RUF);
+  z = wiederhole(z, KEINE_EINGABE, 2);
+  const genommen = (x) => z.taler.find((t) => t.x + t.b / 2 === x).genommen;
+  assert.equal(genommen(100), true);
+  assert.equal(genommen(200), false, 'Taler weiter als 2 Figurenhöhen (96 px)');
+  assert.equal(genommen(400), false);
+  assert.ok(z.talerLevel >= 2);
+});
+
+test('Ohne Trupp sammelt die Figur nur durch Berührung', () => {
+  const z = wiederhole(mitRuf(), KEINE_EINGABE, 10);
+  assert.equal(z.taler.find((t) => t.x + t.b / 2 === 100).genommen, false);
+});
+
+test('Trupp dauert 15 s, danach sammelt er nicht mehr', () => {
+  let z = schritt(mitRuf(), RUF);
+  const n = z.trupp;
+  z = wiederhole(z, KEINE_EINGABE, n - 1);
+  assert.equal(z.trupp, 1);
+  z = schritt(z, KEINE_EINGABE);
+  assert.equal(z.trupp, 0);
+  assert.ok(z.ereignisse.includes('truppEnde'));
+});
+
+test('Trupp sammelt auch in der Wut, der Zähler zählt weiter', () => {
+  let z = mitRuf();
+  z = schritt({ ...z, wut: 600 }, RUF);
+  const vorher = z.talerLevel;
+  z = wiederhole(z, KEINE_EINGABE, 2);
+  assert.ok(z.wut > 0);
+  assert.equal(z.taler.find((t) => t.x + t.b / 2 === 100).genommen, true);
+  assert.ok(z.talerLevel > vorher || vorher >= 2);
+});
+
+test('Während der Wut ohne Trupp sammelt die Figur nichts', () => {
+  const z = wiederhole({ ...neuesSpiel(RUFLEVEL), wut: 600 }, KEINE_EINGABE, 5);
+  assert.equal(z.talerLevel, 0);
 });

@@ -1,11 +1,11 @@
 // Eingabe: übersetzt Tastatur und Touch-Knöpfe in die logischen Tasten des Kerns.
 // Touch: jeder Finger (Pointer) wird dem Knopf unter ihm zugeordnet, so geht
 // Mehrfinger und Gleiten von ◀ nach ▶.
-const TASTEN = { ArrowLeft: 'links', ArrowRight: 'rechts', ArrowUp: 'springen' };
+const TASTEN = { ArrowLeft: 'links', ArrowRight: 'rechts', ArrowUp: 'springen', Enter: 'ruf' };
 
 export function erstelleEingabe(wurzel, knoepfe) {
-  const eingabe = { links: false, rechts: false, springen: false };
-  const tastatur = { links: false, rechts: false, springen: false };
+  const eingabe = { links: false, rechts: false, springen: false, ruf: false };
+  const tastatur = { links: false, rechts: false, springen: false, ruf: false };
   const finger = new Map(); // pointerId -> Taste oder null
 
   function aktualisiere() {
@@ -24,7 +24,8 @@ export function erstelleEingabe(wurzel, knoepfe) {
 
   wurzel.addEventListener('keydown', (e) => {
     const taste = TASTEN[e.key];
-    if (!taste) return;
+    // Enter ist nur im laufenden Level RUF; in Menüs bestätigt es (siehe main.js).
+    if (!taste || (taste === 'ruf' && document.body.dataset.bildschirm !== 'level')) return;
     tastatur[taste] = true; e.preventDefault(); aktualisiere();
   });
   wurzel.addEventListener('keyup', (e) => {

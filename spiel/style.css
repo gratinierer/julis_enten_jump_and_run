@@ -9,6 +9,12 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
 .knopf.an { background: rgba(255,255,255,.6); }
 .knopf[data-taste=links] { left: calc(12px + env(safe-area-inset-left)); }
 .knopf[data-taste=rechts] { left: calc(104px + env(safe-area-inset-left)); }
+.knopf[data-taste=ruf] { right: calc(110px + env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom));
+  width: 56px; height: 56px; font-size: 16px; opacity: .45; --anteil: 0; }
+.knopf[data-taste=ruf].bereit { opacity: 1; background: rgba(255,191,31,.85); color: #222; border-color: #fff;
+  box-shadow: 0 0 14px 4px rgba(255,191,31,.9); }
+.knopf[data-taste=ruf].laeuft { opacity: 1; border-color: transparent;
+  background: conic-gradient(#2a9d8f calc(var(--anteil) * 1turn), rgba(255,255,255,.3) 0); }
 .knopf[data-taste=springen] { right: calc(12px + env(safe-area-inset-right)); width: 90px; height: 90px; }
 @media (hover: hover) and (pointer: fine) { .knopf { opacity: .5; } }
 #drehen { display: none; position: fixed; inset: 0; background: #222; color: #fff; z-index: 10;
@@ -24,13 +30,18 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
 #stolpern { position: fixed; z-index: 5; pointer-events: none; line-height: 1;
   top: calc(70px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
   color: #fff; font-size: 18px; font-weight: bold; letter-spacing: 3px; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
-#stolpern[hidden], #wut[hidden], #wutrand[hidden] { display: none; }
+#stolpern[hidden], #wut[hidden], #trupp[hidden], #wutrand[hidden] { display: none; }
 #wut { position: fixed; z-index: 5; pointer-events: none; width: 150px;
   top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
   color: #fff; font-size: 16px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 #wut-balken { height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(0,0,0,.45); overflow: hidden; }
 #wut-fuellung { height: 100%; width: 100%; background: #e63946; }
-#wut.blinkt { animation: blinken .5s steps(2, jump-none) infinite; }
+#trupp { position: fixed; z-index: 5; pointer-events: none; width: 150px;
+  top: calc(60px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+  color: #fff; font-size: 16px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+#trupp-balken { height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(0,0,0,.45); overflow: hidden; }
+#trupp-fuellung { height: 100%; width: 100%; background: #2a9d8f; }
+#trupp.blinkt, #wut.blinkt { animation: blinken .5s steps(2, jump-none) infinite; }
 @keyframes blinken { 0% { opacity: 1; } 100% { opacity: .25; } }
 #wutrand { position: fixed; inset: 0; z-index: 3; pointer-events: none;
   box-shadow: inset 0 0 70px 18px rgba(230,20,20,.75); animation: pulsieren 1s ease-in-out infinite alternate; }
