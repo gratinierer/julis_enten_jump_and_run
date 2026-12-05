@@ -15,6 +15,7 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 |---|---|---|---|---|---|
 | 2026-12-05T00:00 | review | 17c429946e3e | claude-haiku-5-5 (dispatched; story authored by claude-opus-5-5, orchestrated by claude-opus-5-5) | 8 new (2 advisory) | full: first pass; auto round 1; same vendor family, weaker independence (reviewer chosen by user); security skipped: header (SECURITY_RULES.md unfilled skeleton) and no Accepted ADR, rules axis ran nothing |
 | 2026-12-05T00:30 | walkthrough | 7844f7a | claude-opus-5-5 (address-story-review-findings auto) | 0 new, 6 resolved, 0 still open | auto walkthrough, not a review pass |
+| 2026-12-05T00:45 | review | b1621a856b01 | claude-haiku-5-5 (dispatched; story authored by claude-opus-5-5, orchestrated by claude-opus-5-5) | 3 new (3 advisory), 6 closures audited and held, 0 still open | delta; auto round 2; same vendor family, weaker independence; security skipped: header, no Accepted ADR, rules axis ran nothing |
 
 ## Findings
 
@@ -28,3 +29,6 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 | R6 | resolved | convention | spec.md | issue-tracker.md requires spec.md to cite story.md, issue `## Answer`s and artifacts; spec.md's sources line cites no artifact path. | 2026-12-05 auto: fixed – spec.md sources line now cites the four artifacts and the spike branches |
 | R7 | advisory | consistency | spec.md, map.md, 02, 04 | Currency is "Münzen" in story.md, map.md, 02, 04 but "Taler" in spec.md and tickets 05–17, and spec.md Further Notes (04 frame impact) still says "Münzen"; no rename recorded. failed test: no failure named; the term is unambiguous in context. | |
 | R8 | advisory | convention | 01, 02, 03, 04 | The resolved uncertainty tickets in issues/done/ still carry `Label: ready-for-agent`, though issue-tracker.md says to delete the Label line when moving a completed issue to done/. failed test: the cited rule's scope (implementation closure) does not clearly cover wayfinder resolution. | |
+| R9 | advisory | factual | spec.md | spec.md "Technik" says 01's verdict names classic script tags "für `file://`", but 01's `## Answer` names only classic `<script>` tags, not `file://`. failed test: the misattributed rationale is partial; the deviation itself and its reason are unaffected. | |
+| R10 | advisory | staleness | spec.md | spec.md "Testing Decisions" calls `scripts/check` "bisher ein Skelett, das nichts prüft", which becomes false once ticket 05 lands. failed test: no one is misled before 05 closes; it only goes stale afterwards. | |
+| R11 | advisory | completeness | 13 | 13's "Kern-Tests decken … ab" list omits the arena-stumbling criterion, so that criterion has no named test. failed test: the criterion is still checkable by play; the missing test line is hygiene only. | |
