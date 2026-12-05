@@ -28,7 +28,7 @@ function bild(jetzt) {
   rest += Math.min(0.1, (jetzt - letzte) / 1000);
   letzte = jetzt;
   while (rest >= SCHRITT_DAUER) { zustand = schritt(zustand, eingabe); rest -= SCHRITT_DAUER; }
-  zeichne(ctx, zustand);
+  zeichne(ctx, zustand, jetzt / 1000);
   requestAnimationFrame(bild);
 }
 requestAnimationFrame(bild);

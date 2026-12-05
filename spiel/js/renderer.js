@@ -1,39 +1,41 @@
-// Renderer: zeichnet den Spielzustand auf ein Canvas (nur Anzeige, keine Regeln).
-const FARBEN = { himmel: '#9fd3f5', wolke: '#c9e7fa', erde: '#7a4f2a', gras: '#4caf50',
-  koerper: '#6fa8dc', schnabel: '#f2a33a', schal: '#2e7d32' };
+// Renderer: zeichnet den Spielzustand auf ein Canvas im Stil „Rund & weich, leicht pixelig“
+// (nur Anzeige, keine Regeln). Boden, Plattformen, Abgrundkanten und die Ente kommen aus
+// stil.js und figuren.js; hier steht nur, was wo hingezeichnet wird.
+import { STIL } from './stil.js';
+import { drawFigur } from './figuren.js';
+import { FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE } from './konfig.js';
 
-function zeichneEnte(ctx, s) {
-  ctx.save();
-  ctx.translate(s.x + s.b / 2, s.y + s.h);
-  ctx.scale(s.blick, 1);
-  ctx.fillStyle = FARBEN.schnabel;
-  ctx.fillRect(-8, -4, 6, 4);
-  ctx.fillRect(2, -4, 6, 4);
-  ctx.fillStyle = FARBEN.koerper;
-  ctx.beginPath(); ctx.ellipse(0, -12, 13, 9, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = FARBEN.schal;
-  ctx.fillRect(-6, -21, 14, 4);
-  ctx.fillStyle = FARBEN.koerper;
-  ctx.beginPath(); ctx.arc(4, -26, 7, 0, 7); ctx.fill();
-  ctx.fillStyle = FARBEN.schnabel;
-  ctx.beginPath(); ctx.moveTo(10, -27); ctx.lineTo(18, -24); ctx.lineTo(10, -22); ctx.fill();
-  ctx.fillStyle = '#000';
-  ctx.beginPath(); ctx.arc(6, -28, 1.6, 0, 7); ctx.fill();
-  ctx.restore();
+const WOLKEN_PARALLAX = 0.2; // Wolken wandern langsamer als die Kamera
+
+// Ein Feststoff ist eine Plattform (dünn) oder Boden (dick).
+const istPlattform = (f) => f.h <= PLATTFORM_MAX_HOEHE;
+
+// Sichtbar, wenn er die Kamera-Ansicht überlappt (spart Zeichenarbeit).
+const sichtbar = (f, kamera, ansicht) => f.x < kamera + ansicht.breite && f.x + f.b > kamera;
+
+function zeichneKacheln(ctx, level, kameraX, ansicht) {
+  for (const f of level.feststoffe) {
+    if (!sichtbar(f, kameraX, ansicht)) continue;
+    if (istPlattform(f)) { STIL.plattform(ctx, f.x, f.y, f.b, f.h); continue; }
+    STIL.boden(ctx, f.x, f.y, f.b, f.h);
+    // Ränder, die nicht am Levelrand liegen, grenzen an einen Abgrund.
+    if (f.x > 0) STIL.abgrundkante(ctx, f.x, f.y, f.h, 'links');
+    if (f.x + f.b < level.breite) STIL.abgrundkante(ctx, f.x + f.b, f.y, f.h, 'rechts');
+  }
 }
 
-export function zeichne(ctx, zustand) {
+function zeichneEnte(ctx, s, zeit) {
+  const zustand = { t: zeit, walk: s.vx !== 0 && s.amBoden, face: s.blick, angry: false };
+  drawFigur(ctx, 'reicherErpel', s.x + s.b / 2, s.y + s.h, FIGUREN_GROESSE, zustand);
+}
+
+// zeit: Sekunden seit Start (nur für Animation; der Kern kennt keine Uhr).
+export function zeichne(ctx, zustand, zeit = 0) {
   const { ansicht, level, kamera } = zustand;
-  ctx.fillStyle = FARBEN.himmel;
-  ctx.fillRect(0, 0, ansicht.breite, ansicht.hoehe);
+  STIL.himmel(ctx, ansicht.breite, ansicht.hoehe, -kamera.x * WOLKEN_PARALLAX);
   ctx.save();
   ctx.translate(-Math.round(kamera.x), 0);
-  ctx.fillStyle = FARBEN.wolke;
-  for (let x = 0; x < level.breite; x += 400) ctx.fillRect(x + 100, 60, 90, 24);
-  for (const f of level.feststoffe) {
-    ctx.fillStyle = FARBEN.erde; ctx.fillRect(f.x, f.y, f.b, f.h);
-    ctx.fillStyle = FARBEN.gras; ctx.fillRect(f.x, f.y, f.b, 5);
-  }
-  zeichneEnte(ctx, zustand.spieler);
+  zeichneKacheln(ctx, level, kamera.x, ansicht);
+  zeichneEnte(ctx, zustand.spieler, zeit);
   ctx.restore();
 }
