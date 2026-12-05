@@ -1,5 +1,5 @@
 Label: ready-for-agent
-Blocked by: 08, 09
+Blocked by: 08, 09, 10
 
 # 13: Bosskampf gegen die Räuberbande
 
@@ -20,6 +20,7 @@ Figurenwahl → Phase1 (der Flinke) → Phase2 (der Werfer) → Phase3 (der Dick
 - [ ] Der Flinke: läuft, Hüpfer nach 1 s Hocke + „!“; Der Werfer: Sackwürfe nach 1 s Ausholen, nach 3 Würfen 3 s stampfbar; Der Dicke: 1,5 s Scharren, Sturmlauf, Wandprall, 2 s benommen
 - [ ] Nur ein Räuber aktiv, die anderen feuern oben an; Trefferanzeige je Räuber im HUD
 - [ ] Treffer am Räuber: Abprall, 1,5 s blinkend/unverwundbar, 5 Taler aus dem Beutesack (max. 30); Wut macht keinen Zusatzschaden
+- [ ] Der Hitzkopf stolpert an den beiden Arena-Stolpersteinen wie im Level und kann so die Wut gezielt auslösen
 - [ ] Treffer an der Ente: 1 Leben, 2 s Schutz, Kampf läuft weiter, Bandentreffer bleiben; 0 Leben → Figurenwahl, Kampf von vorn, Taler aus dem Kampf verfallen
 - [ ] Sieg: „Kapitel 1 geschafft!“ mit Talersumme und gefesselter Bande, Knöpfe „Bosskampf nochmal“ und „Zum Start“
 - [ ] Kein Zeitlimit; Kern meldet Ankündigungs-Ereignisse für Sound

@@ -292,6 +292,8 @@ Figurenwahl → Phase1 (der Flinke) → Phase2 (der Werfer) → Phase3 (der Dick
   5 Taler aus dem Beutesack (max. 30 im Kampf). Treffer an der Ente: 1 Leben,
   2 s Schutz, Kampf läuft weiter, Bandentreffer bleiben. Alle Leben weg:
   Figurenwahl, dann Kampf von vorn, Taler aus dem Kampf weg.
+- Der Hitzkopf kann an den beiden Arena-Stolpersteinen stolpern und so die
+  Wut gezielt auslösen (Regeln wie im Level).
 - Wut macht nicht mehr Schaden: ein Sprung auf einen Räuber = 1 Treffer.
 - Kein Zeitlimit; Ziel ca. 1–2 Minuten Kampfdauer; jeder Angriff angekündigt
   durch Bewegung, Symbol und Ton.
