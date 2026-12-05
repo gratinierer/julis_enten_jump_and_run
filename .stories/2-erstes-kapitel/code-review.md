@@ -21,7 +21,7 @@ Conventions: `docs/agents/issue-tracker.md`, section "Code review file".
 | # | Status | Axis | Affects | Description | Comments |
 |---|---|---|---|---|---|
 | C1 | resolved | standards | 12, spiel/js/kern.js:153 | `schritt()` runs about 120 lines handling gegner, taler, trupp, stolpern, erfinder, gadget and kamera in one function, breaching CODING_STANDARDS.md rule 9 ("Kurze Funktionen"); also possible Divergent Change. | 2026-12-05: found. 2026-12-05: auto: split schritt() into named sub-steps (bewegeSpieler, gefahren, talerSchritt, rufSchritt, stolperSchritt, erfinderSchritt, ausgangPruefen, kameraSchritt); schritt is now ~15 lines, same order of rules and events; node --test 110/110 green. |
-| C2 | open | standards | 13, spiel/js/boss.js:108 | Literal landing tolerance `fy + 6` is not a named constant in konfig.js (CODING_STANDARDS.md rule 6). | 2026-12-05: found. |
+| C2 | resolved | standards | 13, spiel/js/boss.js:108 | Literal landing tolerance `fy + 6` is not a named constant in konfig.js (CODING_STANDARDS.md rule 6). | 2026-12-05: found. 2026-12-05: auto: named the landing tolerance SACK_LANDE_TOLERANZ in konfig.js and used it in bewegeSack; node --test tests/boss.test.js green. |
 | C3 | open | standards | 13, spiel/js/boss.js:186 | Literal `- 6` in `arena.boden - 2 * TALER_RADIUS - 6` is not a named constant (CODING_STANDARDS.md rule 6). | 2026-12-05: found. |
 | C4 | open | standards | 13, spiel/js/boss.js:117 | `bewegeRaeuber()` is about 62 lines with a per-art if-cascade, breaching CODING_STANDARDS.md rule 9. | 2026-12-05: found. |
 | C5 | open | standards | 11, spiel/js/kern.js:62 | English name `radius` inside the otherwise German kern module breaches CODING_STANDARDS.md rule 8 (names uniform within a module). | 2026-12-05: found. |

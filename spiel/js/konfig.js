@@ -98,6 +98,7 @@ export const WERFER_RUNTER_TEMPO = 80; // Seitwärtstempo beim Herunterspringen
 export const SACK_BREITE = 20;
 export const SACK_FLUGZEIT = 0.9; // Flugdauer eines Wurfs bis zum Ziel
 export const SACK_LIEGEZEIT = 2; // so lange bleibt ein Sack als Hindernis liegen
+export const SACK_LANDE_TOLERANZ = 6; // so weit darf ein Sack schon unter der Oberkante sein und landet noch darauf
 export const DICKE_SCHARREN = 1.5;
 export const DICKE_STURMTEMPO = 330;
 export const DICKE_BENOMMEN = 2;

@@ -11,7 +11,7 @@ import {
   BOSS_TALER_ABSTAND, BOSS_RUECKSTOSS, RAEUBER_FOLGE, RAEUBER_MASSE,
   FLINKE_TEMPO, FLINKE_LAUFZEIT, FLINKE_ANKUENDIGUNG, FLINKE_HUEPFER_KRAFT, FLINKE_HUEPFER_TEMPO,
   WERFER_AUSHOLEN, WERFER_WUERFE, WERFER_STAMPFZEIT, WERFER_RUNTER_TEMPO,
-  SACK_BREITE, SACK_FLUGZEIT, SACK_LIEGEZEIT, DICKE_SCHARREN, DICKE_STURMTEMPO, DICKE_BENOMMEN,
+  SACK_BREITE, SACK_FLUGZEIT, SACK_LIEGEZEIT, SACK_LANDE_TOLERANZ, DICKE_SCHARREN, DICKE_STURMTEMPO, DICKE_BENOMMEN,
 } from './konfig.js';
 
 const dt = SCHRITT_DAUER;
@@ -105,7 +105,7 @@ function bewegeSack(arena, sack) {
   if (x < 0 || x + sack.b > arena.breite) { x = Math.max(0, Math.min(arena.breite - sack.b, x)); vx = 0; }
   const unten = sack.y + sack.h;
   for (const [fx, fy, fb] of arena.feststoffe) {
-    if (vy > 0 && unten <= fy + 6 && x < fx + fb && x + sack.b > fx && y + sack.h >= fy) {
+    if (vy > 0 && unten <= fy + SACK_LANDE_TOLERANZ && x < fx + fb && x + sack.b > fx && y + sack.h >= fy) {
       return { ...sack, x, y: fy - sack.h, vx: 0, vy: 0, liegt: true, rest: inSchritten(SACK_LIEGEZEIT) };
     }
   }
