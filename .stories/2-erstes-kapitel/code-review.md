@@ -1,0 +1,37 @@
+# 2-erstes-kapitel: code review
+
+Code reviews of this story's issues. The journal lists every pass: `code-review` runs of `/review-code`,
+`check` rows for each `scripts/check` run or skip, and `walkthrough` passes of
+`/address-code-review-findings`. The findings table lists what each run found and what became of it. Rows are never
+deleted or renumbered: a fixed finding flips to `resolved`.
+
+Statuses: `open` / `resolved` / `wontfix` / `superseded` / `advisory`.
+Axes: `standards` / `spec` / `security`.
+Conventions: `docs/agents/issue-tracker.md`, section "Code review file".
+
+## Review journal
+
+| Date | Kind | Reviewed | By | Findings | Notes |
+|---|---|---|---|---|---|
+| 2026-12-05T02:00 | code-review | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 @ 4eb9d9f57bff..b936c18c12cd | claude-haiku-5-5 (dispatched; code by claude-sonnet-5-5, orchestrated by claude-opus-5-5) | 15 new: 11 standards, 4 spec, 0 security (4 advisory) | auto round 1, caller mode from implement-story, commit filter (#2); same vendor family, weaker independence |
+| 2026-12-05T02:00 | check | @ b936c18c12cd | scripts/check | — | caller baseline: skeleton at run start (nothing checked); run now: green |
+
+## Findings
+
+| # | Status | Axis | Affects | Description | Comments |
+|---|---|---|---|---|---|
+| C1 | open | standards | 12, spiel/js/kern.js:153 | `schritt()` runs about 120 lines handling gegner, taler, trupp, stolpern, erfinder, gadget and kamera in one function, breaching CODING_STANDARDS.md rule 9 ("Kurze Funktionen"); also possible Divergent Change. | 2026-12-05: found. |
+| C2 | open | standards | 13, spiel/js/boss.js:108 | Literal landing tolerance `fy + 6` is not a named constant in konfig.js (CODING_STANDARDS.md rule 6). | 2026-12-05: found. |
+| C3 | open | standards | 13, spiel/js/boss.js:186 | Literal `- 6` in `arena.boden - 2 * TALER_RADIUS - 6` is not a named constant (CODING_STANDARDS.md rule 6). | 2026-12-05: found. |
+| C4 | open | standards | 13, spiel/js/boss.js:117 | `bewegeRaeuber()` is about 62 lines with a per-art if-cascade, breaching CODING_STANDARDS.md rule 9. | 2026-12-05: found. |
+| C5 | open | standards | 11, spiel/js/kern.js:62 | English name `radius` inside the otherwise German kern module breaches CODING_STANDARDS.md rule 8 (names uniform within a module). | 2026-12-05: found. |
+| C6 | open | standards | 06, spiel/js/figuren.js:7 | The figure state mixes German `t: Sekunden` with English `walk`, `face`, `angry`, breaching CODING_STANDARDS.md rule 8. | 2026-12-05: found. |
+| C7 | open | standards | 13, spiel/js/boss.js:18 | Possible Duplicated Code: `ueberlappt` duplicates kern.js:17-18 and `mitteX` duplicates the inline centre math at kern.js:63-64. | 2026-12-05: found. |
+| C8 | open | standards | 13, spiel/js/boss.js:162 | Possible Duplicated Code / Repeated Switches: the Werfer post reset repeats boss.js:54 and 63, and `r.art === 'derWerfer'` branches recur at boss.js:54, 62, 145. | 2026-12-05: found. |
+| C9 | open | standards | 12, spiel/js/main.js:115 | Possible Duplicated Code: the `style.width = Math.round(anteil * 100)%` bar update repeats at main.js:68 (zeigeWut) and 86 (zeigeTrupp). | 2026-12-05: found. |
+| C10 | advisory | standards | 13, spiel/js/boss.js:185 | Magic index `(i - 2)` in `beuteTaler`. failed test: no cited rule, no failure named. | 2026-12-05: found. |
+| C11 | advisory | standards | 13, spiel/js/boss.js:121 | Possible Mysterious Name: `aus` is an unclear name for the step result. failed test: no cited rule, no failure named. | 2026-12-05: found. |
+| C12 | open | spec | 07, spiel/js/kern.js:196 | A fall into an abyss within the 2 s protection still costs a life (`leben -= 1` without checking `schutz`), contradicting issue 07 "in der Zeit kein weiterer Lebensverlust". | 2026-12-05: found. |
+| C13 | open | spec | 10, spiel/js/kern.js:238 | Only `stolpersteine` trigger stumbling; edges ("Kanten") from issue 10 and spec "Spielregeln" ("Berührung eines Stolpersteins/einer Kante") do not. | 2026-12-05: found. |
+| C14 | advisory | spec | 13, spiel/js/level.js:393 | Arena stones at x=190 and x=430 of 640 px read as mid-arena, while spec/issue 13 say "nahe den Rändern". failed test: the cited wording is ambiguous and no concrete failure is named. | 2026-12-05: found. |
+| C15 | advisory | spec | 13, spiel/js/ablauf.js:23 | Boss announcement texts ("Jetzt kommt …!", "Die Bande ist besiegt!") are extra UI beyond "Bewegung, Symbol und Ton". failed test: no cited rule requires or forbids it, and no failure is named. | 2026-12-05: found. |
