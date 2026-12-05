@@ -2,23 +2,30 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   overscroll-behavior: none; font-family: sans-serif; }
 #spiel { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-.knopf { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); width: 76px; height: 76px;
-  border-radius: 50%; background: rgba(255,255,255,.3); border: 2px solid rgba(255,255,255,.6);
-  color: #fff; font: bold 30px sans-serif; display: flex; align-items: center; justify-content: center;
+.knopf { position: fixed; bottom: calc(var(--k-links-unten, 12px) + env(safe-area-inset-bottom));
+  width: var(--k-links-groesse, 64px); height: var(--k-links-groesse, 64px);
+  border-radius: 50%; background: rgba(255,255,255,.6); border: 2px solid #fff; opacity: .3;
+  color: #222; font: bold 30px sans-serif; display: flex; align-items: center; justify-content: center;
   z-index: 6; touch-action: none; }
-.knopf.an { background: rgba(255,255,255,.6); }
-.knopf[data-taste=links] { left: calc(12px + env(safe-area-inset-left)); }
-.knopf[data-taste=rechts] { left: calc(104px + env(safe-area-inset-left)); }
-.knopf[data-taste=ruf] { right: calc(110px + env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom));
-  width: 56px; height: 56px; font-size: 16px; opacity: .45; --anteil: 0; }
+.knopf.an { opacity: 1; }
+.knopf[data-taste=links] { left: calc(var(--k-links-links, 12px) + env(safe-area-inset-left)); }
+.knopf[data-taste=rechts] { left: calc(var(--k-rechts-links, 88px) + env(safe-area-inset-left)); }
+.knopf[data-taste=ruf] { right: calc(var(--k-ruf-rechts, 104px) + env(safe-area-inset-right));
+  bottom: calc(var(--k-ruf-unten, 66px) + env(safe-area-inset-bottom));
+  width: var(--k-ruf-groesse, 56px); height: var(--k-ruf-groesse, 56px); font-size: 16px; --anteil: 0; }
 .knopf[data-taste=ruf].bereit { opacity: 1; background: rgba(255,191,31,.85); color: #222; border-color: #fff;
   box-shadow: 0 0 14px 4px rgba(255,191,31,.9); }
 .knopf[data-taste=ruf].laeuft { opacity: 1; border-color: transparent;
   background: conic-gradient(#2a9d8f calc(var(--anteil) * 1turn), rgba(255,255,255,.3) 0); }
-.knopf[data-taste=springen] { right: calc(12px + env(safe-area-inset-right)); width: 90px; height: 90px; }
-@media (hover: hover) and (pointer: fine) { .knopf { opacity: .5; } }
+.knopf[data-taste=springen] { right: calc(var(--k-springen-rechts, 12px) + env(safe-area-inset-right));
+  width: var(--k-springen-groesse, 80px); height: var(--k-springen-groesse, 80px); }
 #drehen { display: none; position: fixed; inset: 0; background: #222; color: #fff; z-index: 10;
-  align-items: center; justify-content: center; font-size: 22px; text-align: center; }
+  flex-direction: column; gap: 24px; align-items: center; justify-content: center; font-size: 22px; text-align: center; }
+#drehen p { margin: 0; }
+#drehen-handy { width: 50px; height: 90px; box-sizing: border-box; border: 5px solid #fff; border-radius: 10px;
+  animation: drehen 2.4s ease-in-out infinite; }
+@keyframes drehen { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { #drehen-handy { animation: none; transform: rotate(-90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #drehen { display: flex; } }
 #leben { position: fixed; z-index: 5; pointer-events: none; display: flex; letter-spacing: 4px;
   top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
@@ -50,7 +57,7 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
 #hinweis { position: fixed; z-index: 5; pointer-events: none; left: 50%; transform: translateX(-50%);
   bottom: calc(110px + env(safe-area-inset-bottom)); padding: 8px 16px; border-radius: 16px;
   background: rgba(0,0,0,.65); color: #fff; font-size: 20px; font-weight: bold; }
-.knopf[data-taste=springen].fliegen { font-size: 18px; border-color: transparent;
+.knopf[data-taste=springen].fliegen { font-size: 18px; border-color: transparent; opacity: 1;
   background: conic-gradient(#4ea8ff calc(var(--anteil) * 1turn), rgba(255,255,255,.3) 0); }
 .knopf[data-taste=springen].fliegen.an { filter: brightness(1.4); }
 #gadgetfenster { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;

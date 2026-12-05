@@ -3,6 +3,7 @@
 // für den Bosskampf -> Bosskampf (boss.js) -> Siegbildschirm). Den Bosskampf erkennt man an
 // levelNr >= kapitel.length; er läuft auf dem Bildschirm 'level'.
 // Trifft die Figur den Erfinder, pausiert das Level ('gadget') bis ein Gadget gewählt ist.
+// Pause von außen (Handy im Hochformat, setzePause): solange a.pausiert gilt, ändert sich nichts.
 // Alle Leben weg -> Figurenwahl desselben Levels. Das Level selbst rechnet kern.js.
 
 import { neuesSpiel, schritt, SCHRITT_DAUER, restSekunden, waehleGadget, wirksameQuellen } from './kern.js';
@@ -68,7 +69,7 @@ function mitAnzeige(a) {
 export function neuerAblauf(kapitel) {
   return mitAnzeige({
     kapitel, levelNr: 0, bildschirm: 'wahl', auswahl: ERSTE_FIGUR, figur: null, gadgetAuswahl: GADGET_WAHL[0],
-    uebernahme: ANFANG, spiel: null, siegTaler: 0, ereignisse: [],
+    uebernahme: ANFANG, spiel: null, siegTaler: 0, ereignisse: [], pausiert: false,
   });
 }
 
@@ -117,7 +118,10 @@ function gadgetSchritt(a, menue) {
   return mitAnzeige({ ...a, bildschirm: 'level', gadgetAuswahl: art, spiel, ereignisse: spiel.ereignisse });
 }
 
+export const setzePause = (a, pausiert) => ({ ...a, pausiert, ereignisse: [] });
+
 export function ablaufSchritt(a, eingabe, menue = KEINE_MENUEEINGABE) {
+  if (a.pausiert) return { ...a, ereignisse: [] };
   if (a.bildschirm === 'gadget') return gadgetSchritt(a, menue);
   if (a.bildschirm === 'wahl') {
     const b = waehle(a, menue);

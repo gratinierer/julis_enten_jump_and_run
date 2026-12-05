@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEINE_EINGABE } from '../spiel/js/kern.js';
-import { neuerAblauf, ablaufSchritt, imBoss, KEINE_MENUEEINGABE } from '../spiel/js/ablauf.js';
+import { neuerAblauf, ablaufSchritt, setzePause, imBoss, KEINE_MENUEEINGABE } from '../spiel/js/ablauf.js';
 import { TESTLEVEL } from './testlevel.js';
 
 const menue = (teil) => ({ ...KEINE_MENUEEINGABE, ...teil });
@@ -239,4 +239,25 @@ test('Gadget verfällt am Levelende, das nächste Level startet ohne', () => {
   a = bisAusgang(a);
   assert.equal(a.bildschirm, 'wahl');
   assert.equal(a.gadgetArt, null);
+});
+
+test('Pause (Handy im Hochformat): nichts läuft weiter, nach dem Zurückdrehen geht es weiter', () => {
+  let a = starte(neuerAblauf(KAPITEL));
+  assert.equal(a.bildschirm, 'level');
+  const vorher = a.spiel;
+  a = setzePause(a, true);
+  assert.equal(a.pausiert, true);
+  for (let i = 0; i < 30; i++) a = ablaufSchritt(a, { ...KEINE_EINGABE, rechts: true });
+  assert.equal(a.spiel, vorher);
+  assert.equal(a.bildschirm, 'level');
+  a = ablaufSchritt(setzePause(a, false), KEINE_EINGABE);
+  assert.notEqual(a.spiel, vorher);
+});
+
+test('Pause hält auch Menüeingaben an', () => {
+  let a = setzePause(neuerAblauf(KAPITEL), true);
+  a = ablaufSchritt(a, KEINE_EINGABE, LOS);
+  assert.equal(a.bildschirm, 'wahl');
+  a = ablaufSchritt(setzePause(a, false), KEINE_EINGABE, LOS);
+  assert.equal(a.bildschirm, 'level');
 });

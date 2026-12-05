@@ -101,3 +101,13 @@ export const SACK_LIEGEZEIT = 2; // so lange bleibt ein Sack als Hindernis liege
 export const DICKE_SCHARREN = 1.5;
 export const DICKE_STURMTEMPO = 330;
 export const DICKE_BENOMMEN = 2;
+
+// Touch-Knöpfe (Pixel; Größen wachsen mit der Bildschirmhöhe, siehe knoepfe.js)
+export const KNOPF_RAND = 12; // Abstand zum sicheren Rand (Notch, Home-Balken)
+export const KNOPF_ABSTAND = 12; // Lücke zwischen Knöpfen
+export const KNOPF_MAX = 110;
+export const KNOPF_PFEIL = Object.freeze({ min: 64, anteil: 0.18 }); // ◀ ▶: Anteil der Bildschirmhöhe
+export const KNOPF_SPRUNG = Object.freeze({ min: 80, anteil: 0.23 });
+export const KNOPF_RUF = Object.freeze({ min: 56, anteil: 0.145 });
+export const KNOPF_RUF_HOEHE = 0.6; // RUF sitzt auf dieser Höhe (Anteil der Sprungknopf-Größe) über dem Rand
+export const VERDECKT_MAX = 0.10; // höchstens so viel vom Spielbild darf von Knöpfen verdeckt sein

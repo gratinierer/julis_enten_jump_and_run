@@ -1,11 +1,12 @@
 // Start: verbindet Kern, Level, Eingabe und Renderer; Schleife mit festem 60-Hz-Takt.
 import { neuesSpiel, SCHRITT_DAUER } from './kern.js';
 import { KAPITEL, BOSS_ARENA } from './level.js';
-import { neuerAblauf, ablaufSchritt, imBoss, FIGUREN_KARTEN, GADGET_KARTEN, GADGET_ANZEIGE, KEINE_MENUEEINGABE } from './ablauf.js';
+import { neuerAblauf, ablaufSchritt, setzePause, imBoss, FIGUREN_KARTEN, GADGET_KARTEN, GADGET_ANZEIGE, KEINE_MENUEEINGABE } from './ablauf.js';
 import { FIGUREN_WAHL, RAEUBER_TREFFER, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG,
   GADGET_WAHL, GADGET_DAUER, GADGET_WARNUNG, JETPACK_HINWEIS_DAUER } from './konfig.js';
 import { drawFigur } from './figuren.js';
 import { erstelleEingabe } from './eingabe.js';
+import { knopfLayout } from './knoepfe.js';
 import { zeichne, zeichneSieg } from './renderer.js';
 
 const leinwand = document.getElementById('leinwand');
@@ -172,9 +173,17 @@ for (const id of FIGUREN_WAHL) {
   kartenEl.set(id, el);
 }
 
-// Hier startet später die Audio-Wiedergabe (Ticket 15) und der Vollbildmodus (Ticket 16):
-// „LOS!“ ist die Nutzergeste, die Browser dafür verlangen.
-function beiLosGeste() {}
+// „LOS!“ ist die Nutzergeste, die Browser für Vollbild und Audio verlangen.
+// Vollbild nur, wenn die API existiert (Android; iPhone hat sie nicht) und es noch nicht läuft.
+function vollbild() {
+  const wurzel = document.documentElement;
+  if (!wurzel.requestFullscreen || document.fullscreenElement) return;
+  try { wurzel.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch { /* egal */ }
+}
+function beiLosGeste() {
+  vollbild();
+  // Ticket 15: hier die Audio-Wiedergabe starten.
+}
 
 losKnopf.addEventListener('click', () => { beiLosGeste(); menueEingabe.bestaetigen = true; });
 startKnopf.addEventListener('click', () => { menueEingabe.zumStart = true; });
@@ -209,7 +218,22 @@ function zeigeMenue() {
   for (const [id, el] of kartenEl) el.classList.toggle('gewaehlt', id === ablauf.auswahl);
 }
 
+// Knopfgrößen wachsen mit der Bildschirmhöhe; das CSS liest sie aus --k-<taste>-… (knoepfe.js).
+function setzeKnoepfe() {
+  const stil = document.documentElement.style;
+  for (const [taste, k] of Object.entries(knopfLayout(window.innerHeight))) {
+    for (const [name, wert] of Object.entries(k)) stil.setProperty(`--k-${taste}-${name}`, `${wert}px`);
+  }
+}
+
+// Hochformat auf dem Handy: Hinweis „Bitte dreh dein Handy quer.“ (CSS) und das Spiel pausiert.
+const hochformat = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+const pauseUmschalten = () => { ablauf = setzePause(ablauf, hochformat.matches); };
+hochformat.addEventListener('change', pauseUmschalten);
+pauseUmschalten();
+
 function anpassen() {
+  setzeKnoepfe();
   const { breite, hoehe } = vorschau.ansicht;
   const dpr = window.devicePixelRatio || 1;
   const faktor = Math.min(window.innerWidth / breite, window.innerHeight / hoehe);
