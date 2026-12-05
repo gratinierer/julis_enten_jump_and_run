@@ -15,4 +15,5 @@ Julian und du spielen das Kapitel auf einem echten iPhone und einem Android-Hand
 - [ ] Notch und Home-Balken verdecken nichts; Dreh-Hinweis erscheint im Hochformat
 - [ ] Spiel läuft flüssig, Bild ist scharf, Ton nach „LOS!“
 - [ ] Ladezeit im Mobilfunknetz akzeptabel
+- [ ] Alle Texte im Spiel sind deutsch
 - [ ] Kapitel von Level 1 bis „Kapitel 1 geschafft!“ mit beiden Figuren durchgespielt; Auffälligkeiten als neue Tickets erfasst

@@ -20,7 +20,7 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 | # | Status | Axis | Affects | Description | Comments |
 |---|---|---|---|---|---|
 | R1 | resolved | consistency | spec.md, 01 | spec.md "Technik" chooses JavaScript modules "abweichend vom Spike" while the user's verdict in issues/done/01-spiel-technik.md `## Answer` names classic `<script>` tags, and no Frame impact/deviation records the change. | 2026-12-05 auto: fixed – spec.md "Technik" and Further Notes record the deviation from 01's verdict and the user's confirmation during the to-spec seam check |
-| R2 | open | completeness | spec.md | "Alle Texte auf Deutsch" (story.md In, G7, spec user story 7) has no implementation decision and no acceptance criterion in any ticket 05–17. | |
+| R2 | resolved | completeness | spec.md | "Alle Texte auf Deutsch" (story.md In, G7, spec user story 7) has no implementation decision and no acceptance criterion in any ticket 05–17. | 2026-12-05 auto: fixed – spec.md Module 7 states all visible texts are German; criterion added to 05 (applies to all later tickets) and to the 17 checklist |
 | R3 | open | completeness | 13, 10 | User story 77 (Hitzkopf stumbles on the two arena stones to trigger Wut) has no criterion in 13 and no rule in spec.md "Bosskampf"; 13 is not blocked by 10, which builds stumbling and Wut. | |
 | R4 | open | consistency | 11, 10 | 11's criterion "Trupp sammelt auch … im Wutmodus (mit 10 zusammen prüfen, sobald 10 da ist)" depends on 10, but 11 is `Blocked by: 08` only. | |
 | R5 | open | completeness | 05, spec.md | 05 and spec.md "Testing Decisions" rely on `scripts/check` running the Node tests silently, but scripts/check is an unfilled skeleton that prints "nothing was checked" and no ticket says to fill it in. | |

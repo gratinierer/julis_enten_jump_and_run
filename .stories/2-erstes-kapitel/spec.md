@@ -233,7 +233,8 @@ Zeichnungen tauschen.
    oben rechts mit Sekunden, letzte 3 s blinkend; Figurenwahl (zwei Karten,
    Regeltext, „LOS!“), Gadget-Auswahl (drei Karten mit 20/20/10 s, Spiel
    pausiert, Spielknöpfe ausgeblendet), „Bitte drehen“-Vollbild nur auf
-   Touch-Geräten, Siegbildschirm. Kein Pause-Knopf.
+   Touch-Geräten, Siegbildschirm. Kein Pause-Knopf. Alle sichtbaren Texte
+   (Menüs, Hinweise, Regeltexte, HUD-Beschriftungen) sind deutsch.
 8. **Sound**: Web Audio, alle Töne und eine kurze Melodie im Code erzeugt;
    ausgelöst über die Ereignisse des Kerns. Audio startet erst nach der
    ersten Nutzergeste („LOS!“).
