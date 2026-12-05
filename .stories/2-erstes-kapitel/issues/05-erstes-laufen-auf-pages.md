@@ -12,7 +12,8 @@ Der Spieler öffnet den GitHub-Pages-Link auf dem Handy (quer) oder am Rechner u
 - [ ] Laufen, Springen mit Schwerkraft, Landen auf Plattformen (AABB), Kamera mit Levelgrenzen in einem Test-Level aus Daten
 - [ ] Tastatur: ←/→ laufen, ↑ springen
 - [ ] Touch: ◀ ▶ unten links, ▲ unten rechts als HTML-Knöpfe über dem Canvas, Pointer-Events mit Mehrfinger und Gleiten zwischen ◀ und ▶; kein Scrollen, Zoomen, Long-Press-Menü oder Textauswahl
-- [ ] Node-Tests (eingebauter Test-Runner, keine Abhängigkeiten) prüfen Laufen, Springen und Landen über gescriptete Eingaben am Spielkern; `scripts/check` führt sie aus und bleibt bei Erfolg still
+- [ ] Node-Tests (eingebauter Test-Runner, keine Abhängigkeiten) prüfen Laufen, Springen und Landen über gescriptete Eingaben am Spielkern
+- [ ] `scripts/check` wird vom Skelett zum echten Check ausgebaut: führt die Node-Tests aus, bleibt bei Erfolg still und gibt nur bei Fehlern die Ausgabe des fehlschlagenden Schritts aus
 - [ ] GitHub Actions veröffentlicht bei Push auf `main` nur die Spieldateien auf GitHub Pages (nicht `.stories/`, `docs/`, Tests)
 - [ ] Alle sichtbaren Texte im Spiel sind deutsch (gilt für alle folgenden Tickets)
 - [ ] Lokal startbar mit `python3 -m http.server`; README-Abschnitt beschreibt Start und Tests

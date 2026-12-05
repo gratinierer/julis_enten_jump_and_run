@@ -316,7 +316,8 @@ Figurenwahl → Phase1 (der Flinke) → Phase2 (der Werfer) → Phase3 (der Dick
   dem Boss und nach Verlust, Bosskampf-Phasen, Treffer und Sieg, Pause bei
   Gadget-Auswahl und Hochformat.
 - Werkzeug: der eingebaute Test-Runner von Node, ohne Abhängigkeiten;
-  `scripts/check` führt ihn aus (still bei Erfolg).
+  `scripts/check` (bisher ein Skelett, das nichts prüft) wird in Ticket 05
+  zum echten Check ausgebaut und führt ihn aus (still bei Erfolg).
 - Zusätzlich ein Test, der die 5 echten Level und die Arena lädt und prüft,
   dass sie gültig sind (Ziel vorhanden, höchstens eine Neffen- und eine
   Erfinder-Begegnung je Level, keine im Bosskampf, genug Taler für ein
