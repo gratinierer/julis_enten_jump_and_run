@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 07
 
 # 08: Taler und Extraleben

@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 09
 
 # 16: Handy-Feinschliff

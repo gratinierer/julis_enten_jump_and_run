@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 06
 
 # 07: Gefahren und Leben

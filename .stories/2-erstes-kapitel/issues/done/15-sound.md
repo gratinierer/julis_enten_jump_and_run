@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 10, 11, 12, 13
 
 # 15: Sound

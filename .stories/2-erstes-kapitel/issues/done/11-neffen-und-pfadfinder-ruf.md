@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 08, 10
 
 # 11: Neffen und Pfadfinder-Ruf

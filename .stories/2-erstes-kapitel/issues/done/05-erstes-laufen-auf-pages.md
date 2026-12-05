@@ -1,4 +1,3 @@
-Label: ready-for-agent
 
 # 05: Erstes Laufen auf GitHub Pages
 

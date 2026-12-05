@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 08, 09, 10
 
 # 13: Bosskampf gegen die Räuberbande

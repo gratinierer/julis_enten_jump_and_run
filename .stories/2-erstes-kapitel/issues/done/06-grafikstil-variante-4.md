@@ -1,4 +1,3 @@
-Label: ready-for-agent
 Blocked by: 05
 
 # 06: Grafikstil Variante 4 und Figuren-Zeichner
