@@ -19,6 +19,8 @@ Conventions: `docs/agents/issue-tracker.md`, section "Code review file".
 | 2026-12-05T03:00 | code-review | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 @ b936c18c12cd..e2c894f | claude-haiku-5-5 (dispatched; code by claude-sonnet-5-5, fixes by claude-opus-5-5) | 3 new: 3 standards, 0 spec, 0 security (2 advisory) | auto round 2, fix commits only, commit filter (#2); spec reviewer also ran a differential old-vs-new check of schritt/bossSchritt (~2.8M steps, 0 differences) |
 | 2026-12-05T03:10 | walkthrough | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 | claude-opus-5-5 (auto) | 0 new, 1 resolved, 3 still open | auto walkthrough, not a review pass; C6, C12, C13 skipped as still waiting for the user |
 | 2026-12-05T03:20 | code-review | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 @ e2c894f..4fd3db0 | claude-haiku-5-5 (dispatched; code by claude-sonnet-5-5, fixes by claude-opus-5-5) | 0 new | auto round 3, fix commit 2a5707d only, commit filter (#2) |
+| 2026-12-05T03:25 | walkthrough | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 | claude-opus-5-5 (auto) | 0 new, 0 resolved, 3 still open | auto walkthrough, not a review pass; no progress, loop stops; C6 skipped as still waiting |
+| 2026-12-05T03:25 | check | @ 4fd3db0 | scripts/check | — | loop end check: skipped: fresh green at b936c18c12cd, 3 reviews since, code changed since (4 files) |
 
 ## Findings
 
