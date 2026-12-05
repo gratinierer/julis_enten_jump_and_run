@@ -9,7 +9,9 @@ const ctx = leinwand.getContext('2d');
 const eingabe = erstelleEingabe(window, document.querySelectorAll('.knopf'));
 const lebenAnzeige = document.getElementById('leben');
 let zustand = neuesSpiel(TESTLEVEL);
+const talerAnzeige = document.getElementById('taler');
 let angezeigteLeben = -1;
+let angezeigteTaler = -1;
 
 // Herzen oben links (DOM, damit die Safe-Area per CSS gilt); nur bei Änderung neu aufbauen.
 function zeigeLeben(leben) {
@@ -17,6 +19,14 @@ function zeigeLeben(leben) {
   angezeigteLeben = leben;
   lebenAnzeige.textContent = '♥'.repeat(leben);
   lebenAnzeige.setAttribute('aria-label', `Leben: ${leben}`);
+}
+
+// Talerstand oben links neben den Herzen; ebenfalls nur bei Änderung.
+function zeigeTaler(stand) {
+  if (stand === angezeigteTaler) return;
+  angezeigteTaler = stand;
+  talerAnzeige.textContent = `● ${stand}`;
+  talerAnzeige.setAttribute('aria-label', `Taler: ${stand}`);
 }
 
 function anpassen() {
@@ -39,6 +49,7 @@ function bild(jetzt) {
   letzte = jetzt;
   while (rest >= SCHRITT_DAUER) { zustand = schritt(zustand, eingabe); rest -= SCHRITT_DAUER; }
   zeigeLeben(zustand.leben);
+  zeigeTaler(zustand.talerDauerhaft + zustand.talerLevel);
   zeichne(ctx, zustand, jetzt / 1000);
   requestAnimationFrame(bild);
 }

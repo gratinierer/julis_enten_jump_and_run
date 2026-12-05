@@ -199,3 +199,62 @@ test('Bei 0 Leben beginnt das Level neu mit 3 Leben', () => {
   assert.equal(z.schutz, 0);
   assert.ok(z.gegner.every((g) => g.lebt));
 });
+
+// Taler-Tests: Level mit Talern direkt neben dem Start, Mittelpunkt [x, y].
+const mitTalern = (taler, extra = {}) => ({ ...TESTLEVEL, taler, ...extra });
+const viele = (n) => Array.from({ length: n }, () => [60, 270]); // alle liegen auf der Ente
+const ereignisseIn = (z, eingabe, n) => {
+  const alle = [];
+  for (let i = 0; i < n; i++) { z = schritt(z, eingabe); alle.push(...z.ereignisse); }
+  return { z, alle };
+};
+
+test('Berührte Taler werden eingesammelt, Ereignis taler je Taler, Zähler steigt', () => {
+  const z0 = neuesSpiel(mitTalern([[60, 270], [60, 270], [900, 270]]));
+  const { z, alle } = ereignisseIn(z0, KEINE_EINGABE, 3);
+  assert.equal(alle.filter((e) => e === 'taler').length, 2);
+  assert.equal(z.talerLevel, 2);
+  assert.equal(z.talerDauerhaft, 0);
+  assert.equal(z.taler.filter((t) => !t.genommen).length, 1, 'ferner Taler bleibt liegen');
+});
+
+test('Jede neue Hunderterschwelle gibt genau ein Extraleben', () => {
+  const { z, alle } = ereignisseIn(neuesSpiel(mitTalern(viele(100))), KEINE_EINGABE, 2);
+  assert.equal(z.talerLevel, 100);
+  assert.equal(z.leben, 4);
+  assert.equal(alle.filter((e) => e === 'extraleben').length, 1);
+  assert.equal(ereignisseIn(z, KEINE_EINGABE, 5).z.leben, 4, 'kein weiteres Leben');
+});
+
+test('Level-Neustart: Taler dieses Levels verfallen, frühere bleiben', () => {
+  const level = mitTalern([[60, 270], [60, 270]], { feststoffe: [[0, 300, 20, 60]] });
+  let z = { ...neuesSpiel(level), talerDauerhaft: 5, leben: 1 };
+  z.spieler = { ...z.spieler, x: 400, y: 500 }; // fällt in den Abgrund
+  z = schritt(z, KEINE_EINGABE);
+  assert.ok(z.ereignisse.includes('neustart'));
+  assert.equal(z.talerDauerhaft, 5);
+  assert.equal(z.talerLevel, 0);
+  assert.equal(z.taler.filter((t) => !t.genommen).length, 2, 'Taler liegen wieder da');
+  assert.equal(z.leben, 3);
+});
+
+test('Eine Schwelle zählt nur einmal, auch nach Verfall und erneutem Erreichen', () => {
+  const level = mitTalern(viele(100), { feststoffe: [[0, 300, 20, 60]] });
+  let z = ereignisseIn(neuesSpiel(level), KEINE_EINGABE, 2).z;
+  assert.equal(z.leben, 4);
+  z = { ...z, leben: 1, spieler: { ...z.spieler, x: 400, y: 500 } };
+  z = schritt(z, KEINE_EINGABE); // Neustart, Taler verfallen
+  assert.equal(z.talerLevel, 0);
+  assert.equal(z.leben, 3);
+  const { z: z2, alle } = ereignisseIn(z, KEINE_EINGABE, 2); // wieder 100 Taler eingesammelt
+  assert.equal(z2.talerLevel, 100);
+  assert.equal(z2.leben, 3, 'kein zweites Extraleben für dieselbe Schwelle');
+  assert.ok(!alle.includes('extraleben'));
+});
+
+test('Frühere Taler zählen zur nächsten Schwelle mit', () => {
+  const z0 = { ...neuesSpiel(mitTalern(viele(10))), talerDauerhaft: 95 };
+  const { z } = ereignisseIn(z0, KEINE_EINGABE, 2);
+  assert.equal(z.leben, 4);
+  assert.equal(z.talerDauerhaft + z.talerLevel, 105);
+});

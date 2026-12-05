@@ -3,7 +3,7 @@
 // stil.js und figuren.js; hier steht nur, was wo hingezeichnet wird.
 import { STIL } from './stil.js';
 import { drawFigur } from './figuren.js';
-import { FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE } from './konfig.js';
+import { TALER_RADIUS, FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE } from './konfig.js';
 
 const WOLKEN_PARALLAX = 0.2; // Wolken wandern langsamer als die Kamera
 
@@ -32,6 +32,13 @@ function zeichneGegner(ctx, gegner, kameraX, ansicht, zeit) {
   }
 }
 
+function zeichneTaler(ctx, taler, kameraX, ansicht, zeit) {
+  for (const t of taler) {
+    if (t.genommen || !sichtbar(t, kameraX, ansicht)) continue;
+    STIL.taler(ctx, t.x + t.b / 2, t.y + t.h / 2, TALER_RADIUS, zeit);
+  }
+}
+
 // Geschützt: die Ente blinkt (abwechselnd sichtbar und unsichtbar).
 const blinktAus = (schutz) => schutz > 0 && Math.floor(schutz / BLINK_PERIODE) % 2 === 1;
 
@@ -47,6 +54,7 @@ export function zeichne(ctx, zustand, zeit = 0) {
   ctx.save();
   ctx.translate(-Math.round(kamera.x), 0);
   zeichneKacheln(ctx, level, kamera.x, ansicht);
+  zeichneTaler(ctx, zustand.taler, kamera.x, ansicht, zeit);
   zeichneGegner(ctx, zustand.gegner, kamera.x, ansicht, zeit);
   if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit);
   ctx.restore();

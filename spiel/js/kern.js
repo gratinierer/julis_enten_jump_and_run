@@ -5,7 +5,7 @@
 import {
   SCHRITT_DAUER, ANSICHT, ENTE, SCHWERKRAFT, LAUFTEMPO, SPRUNGKRAFT, MAX_FALLTEMPO,
   KOJOTENZEIT, ABGRUND_TIEFE, KAMERA_VORSPRUNG, KAMERA_FOLGE,
-  START_LEBEN, SCHUTZZEIT, RENNSCHNECKE, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
+  START_LEBEN, TALER_RADIUS, TALER_SCHWELLE, SCHUTZZEIT, RENNSCHNECKE, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
 } from './konfig.js';
 
 export { SCHRITT_DAUER, ANSICHT };
@@ -14,7 +14,11 @@ export const KEINE_EINGABE = Object.freeze({ links: false, rechts: false, spring
 const ueberlappt = (a, b) =>
   a.x < b.x + b.b && a.x + a.b > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-export function neuesSpiel(level) {
+// uebernahme: was ein Neustart behält, nämlich Taler früherer Level und schon vergebene Schwellen.
+export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0 }) {
+  const taler = (level.taler ?? []).map(([x, y]) => ({
+    x: x - TALER_RADIUS, y: y - TALER_RADIUS, b: 2 * TALER_RADIUS, h: 2 * TALER_RADIUS, genommen: false,
+  }));
   const feststoffe = level.feststoffe.map(([x, y, b, h]) => ({ x, y, b, h }));
   const gegner = (level.gegner ?? []).map((g) => ({
     art: g.art, x: g.x, y: g.y - RENNSCHNECKE.hoehe, b: RENNSCHNECKE.breite, h: RENNSCHNECKE.hoehe,
@@ -29,10 +33,14 @@ export function neuesSpiel(level) {
       vx: 0, vy: 0, amBoden: false, blick: 1, luftzeit: 0, sprungGehalten: false,
     },
     leben: START_LEBEN,
+    taler, // einsammelbare Taler dieses Levels
+    talerDauerhaft: uebernahme.talerDauerhaft, // Stand aus früheren Leveln
+    talerLevel: 0, // in diesem Level eingesammelt (verfällt beim Neustart)
+    schwellen: uebernahme.schwellen, // so viele Hunderterschwellen gaben schon ein Extraleben
     schutz: 0, // verbleibende Schutzzeit in Sekunden
     sicher: level.start,
     gegner,
-    ereignisse: [], // was in diesem Schritt geschah: 'abgrund', 'treffer', 'besiegt', 'neustart'
+    ereignisse: [], // was in diesem Schritt geschah: 'abgrund', 'treffer', 'besiegt', 'neustart', 'taler', 'extraleben'
     kamera: { x: 0 },
   };
 }
@@ -109,12 +117,28 @@ export function schritt(zustand, eingabe) {
     return g;
   });
 
-  if (leben <= 0) return { ...neuesSpiel(zustand.quelle), ereignisse: [...ereignisse, 'neustart'] };
+  // Taler einsammeln; jede neue Hunderterschwelle des Gesamtstands gibt ein Extraleben.
+  let talerLevel = zustand.talerLevel;
+  const taler = zustand.taler.map((t) => {
+    if (t.genommen || !ueberlappt(s, t)) return t;
+    talerLevel += 1; ereignisse.push('taler');
+    return { ...t, genommen: true };
+  });
+  let schwellen = zustand.schwellen;
+  const erreicht = Math.floor((zustand.talerDauerhaft + talerLevel) / TALER_SCHWELLE);
+  if (erreicht > schwellen) {
+    leben += erreicht - schwellen; schwellen = erreicht; ereignisse.push('extraleben');
+  }
+
+  if (leben <= 0) {
+    const uebernahme = { talerDauerhaft: zustand.talerDauerhaft, schwellen };
+    return { ...neuesSpiel(zustand.quelle, uebernahme), ereignisse: [...ereignisse, 'neustart'] };
+  }
 
   // Kamera: folgt mit Vorsprung, bleibt in den Levelgrenzen.
   const ziel = s.x - ansicht.breite * KAMERA_VORSPRUNG;
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
   const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
 
-  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, ereignisse };
+  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, ereignisse };
 }

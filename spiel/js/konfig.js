@@ -12,6 +12,8 @@ export const KOJOTENZEIT = 0.08; // so lange nach dem Kantenverlassen geht noch 
 export const ABGRUND_TIEFE = 100; // so weit unter dem Level gilt die Ente als gefallen
 
 export const START_LEBEN = 3;
+export const TALER_RADIUS = 12; // Taler werden bei Berührung dieser Hitbox eingesammelt
+export const TALER_SCHWELLE = 100; // alle so viele Taler gibt es ein Extraleben (jede Schwelle nur einmal)
 export const SCHUTZZEIT = 2; // Sekunden Schutz (blinkend) nach einem Treffer
 export const BLINK_PERIODE = 0.16; // Sekunden je Sichtbar/Unsichtbar-Wechsel beim Blinken
 export const RENNSCHNECKE = Object.freeze({ breite: 40, hoehe: 28, tempo: 70 });

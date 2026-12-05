@@ -10,6 +10,11 @@ export const TESTLEVEL = {
     { art: 'rennschnecke', x: 500, y: 300, links: 420, rechts: 680 },
     { art: 'rennschnecke', x: 1600, y: 300, links: 1500, rechts: 1900 },
   ],
+  // Taler: Mittelpunkte [x, y]
+  taler: [
+    [320, 200], [520, 140], [540, 140], [560, 140], [960, 190], [1000, 270],
+    [1620, 200], [1860, 140], [1880, 140], [2100, 270], [2150, 270], [2200, 270],
+  ],
   feststoffe: [
     [0, 300, 700, 60],
     [820, 300, 500, 60],
