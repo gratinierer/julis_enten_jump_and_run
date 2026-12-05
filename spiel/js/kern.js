@@ -297,15 +297,16 @@ export function schritt(zustand, eingabe) {
   const ereignisse = [];
   const faktor = wirksameFaktoren(aktiveWirkungen(zustand));
   const spieler = bewegeSpieler(zustand, eingabe, faktor, ereignisse);
-  const gefahr = gefahren(zustand, spieler, ereignisse);
-  const taler = talerSchritt(zustand, spieler, gefahr.leben, ereignisse);
-  const ruf = rufSchritt(zustand, eingabe, spieler, ereignisse);
-  const stolper = stolperSchritt(zustand, spieler, ereignisse);
-  const erfinder = erfinderSchritt(zustand, spieler, ereignisse);
-  const ausgang = ausgangPruefen(zustand, spieler, taler.leben, ereignisse);
-  if (ausgang) erfinder.gadget = null; // Gadgets verfallen am Levelende
+  // Jeder Teilschritt liefert ein Bündel geänderter Felder (…Teil), die am Ende zusammenkommen.
+  const gefahrenTeil = gefahren(zustand, spieler, ereignisse);
+  const talerTeil = talerSchritt(zustand, spieler, gefahrenTeil.leben, ereignisse);
+  const rufTeil = rufSchritt(zustand, eingabe, spieler, ereignisse);
+  const stolperTeil = stolperSchritt(zustand, spieler, ereignisse);
+  const erfinderTeil = erfinderSchritt(zustand, spieler, ereignisse);
+  const ausgang = ausgangPruefen(zustand, spieler, talerTeil.leben, ereignisse);
+  if (ausgang) erfinderTeil.gadget = null; // Gadgets verfallen am Levelende
   return {
-    ...zustand, ...gefahr, ...taler, ...ruf, ...stolper, ...erfinder,
+    ...zustand, ...gefahrenTeil, ...talerTeil, ...rufTeil, ...stolperTeil, ...erfinderTeil,
     spieler, kamera: kameraSchritt(zustand, spieler), ausgang, ereignisse,
   };
 }
