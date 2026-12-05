@@ -21,6 +21,8 @@ Conventions: `docs/agents/issue-tracker.md`, section "Code review file".
 | 2026-12-05T03:20 | code-review | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 @ e2c894f..4fd3db0 | claude-haiku-5-5 (dispatched; code by claude-sonnet-5-5, fixes by claude-opus-5-5) | 0 new | auto round 3, fix commit 2a5707d only, commit filter (#2) |
 | 2026-12-05T03:25 | walkthrough | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 | claude-opus-5-5 (auto) | 0 new, 0 resolved, 3 still open | auto walkthrough, not a review pass; no progress, loop stops; C6 skipped as still waiting |
 | 2026-12-05T03:25 | check | @ 4fd3db0 | scripts/check | — | loop end check: skipped: fresh green at b936c18c12cd, 3 reviews since, code changed since (4 files) |
+| 2026-12-05T03:45 | walkthrough | 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16 | claude-opus-5-5 with the user | 0 new, 1 resolved, 2 waived, 0 still open | walkthrough, not a review pass |
+| 2026-12-05T03:45 | check | @ 25b75ba | scripts/check | — | skipped: fresh green at b936c18c12cd, 3 reviews since, code changed since (5 files); node --test run instead: 111/111 green |
 
 ## Findings
 
