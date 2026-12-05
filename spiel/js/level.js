@@ -15,6 +15,7 @@ export const TESTLEVEL = {
     [320, 200], [520, 140], [540, 140], [560, 140], [960, 190], [1000, 270],
     [1620, 200], [1860, 140], [1880, 140], [2100, 270], [2150, 270], [2200, 270],
   ],
+  ziel: [2330, 220, 40, 80], // Zielfahne am Levelende: [x, y, breite, höhe]
   feststoffe: [
     [0, 300, 700, 60],
     [820, 300, 500, 60],
@@ -26,3 +27,23 @@ export const TESTLEVEL = {
     [1800, 170, 140, 16],
   ],
 };
+
+// Zweites Test-Level: kürzer, mit Lücken. Die Liste ist das Kapitel.
+export const TESTLEVEL_2 = {
+  breite: 1800,
+  hoehe: 360,
+  start: [40, 252],
+  sicherePunkte: [[900, 252]],
+  gegner: [{ art: 'rennschnecke', x: 1000, y: 300, links: 900, rechts: 1200 }],
+  taler: [[300, 200], [340, 200], [700, 260], [1300, 180], [1340, 180]],
+  ziel: [1730, 220, 40, 80],
+  feststoffe: [
+    [0, 300, 500, 60],
+    [620, 300, 200, 60],
+    [900, 300, 900, 60],
+    [260, 230, 120, 16],
+    [1240, 230, 140, 16],
+  ],
+};
+
+export const KAPITEL = [TESTLEVEL, TESTLEVEL_2];

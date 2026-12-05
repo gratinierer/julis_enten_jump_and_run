@@ -39,23 +39,34 @@ function zeichneTaler(ctx, taler, kameraX, ansicht, zeit) {
   }
 }
 
+// Ziel: Fahnenstange mit Fähnchen (einfache Platzhalter-Optik).
+function zeichneZiel(ctx, ziel, kameraX, ansicht) {
+  if (!ziel || !sichtbar(ziel, kameraX, ansicht)) return;
+  ctx.fillStyle = '#eee';
+  ctx.fillRect(ziel.x + ziel.b / 2 - 2, ziel.y, 4, ziel.h);
+  ctx.fillStyle = '#e63946';
+  ctx.fillRect(ziel.x + ziel.b / 2 + 2, ziel.y, ziel.b / 2, ziel.h / 3);
+}
+
 // Geschützt: die Ente blinkt (abwechselnd sichtbar und unsichtbar).
 const blinktAus = (schutz) => schutz > 0 && Math.floor(schutz / BLINK_PERIODE) % 2 === 1;
 
-function zeichneEnte(ctx, s, zeit) {
+function zeichneEnte(ctx, s, zeit, figur) {
   const zustand = { t: zeit, walk: s.vx !== 0 && s.amBoden, face: s.blick, angry: false };
-  drawFigur(ctx, 'reicherErpel', s.x + s.b / 2, s.y + s.h, FIGUREN_GROESSE, zustand);
+  drawFigur(ctx, figur, s.x + s.b / 2, s.y + s.h, FIGUREN_GROESSE, zustand);
 }
 
 // zeit: Sekunden seit Start (nur für Animation; der Kern kennt keine Uhr).
-export function zeichne(ctx, zustand, zeit = 0) {
+// figur: Name der gewählten Figur (siehe figuren.js).
+export function zeichne(ctx, zustand, zeit = 0, figur = 'reicherErpel') {
   const { ansicht, level, kamera } = zustand;
   STIL.himmel(ctx, ansicht.breite, ansicht.hoehe, -kamera.x * WOLKEN_PARALLAX);
   ctx.save();
   ctx.translate(-Math.round(kamera.x), 0);
   zeichneKacheln(ctx, level, kamera.x, ansicht);
+  zeichneZiel(ctx, zustand.ziel, kamera.x, ansicht);
   zeichneTaler(ctx, zustand.taler, kamera.x, ansicht, zeit);
   zeichneGegner(ctx, zustand.gegner, kamera.x, ansicht, zeit);
-  if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit);
+  if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit, figur);
   ctx.restore();
 }

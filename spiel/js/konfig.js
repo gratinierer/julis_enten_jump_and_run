@@ -29,3 +29,7 @@ export const FIGUREN_GROESSE = 52; // Höhe einer erwachsenen Ente in Spielpixel
 export const KACHEL_BLOCK = FIGUREN_GROESSE / PIXEL_BLOECKE; // gleiche Blockgröße für Himmel und Kacheln
 export const PLATTFORM_MAX_HOEHE = 24; // Feststoffe bis zu dieser Höhe sind Ziegel-Plattformen, höhere Boden
 export const SCHNECKEN_GROESSE = 36; // Höhe der gezeichneten Rennschnecke
+
+// Figurenwahl: die wählbaren Figuren in Kartenreihenfolge (Texte stehen in ablauf.js)
+export const FIGUREN_WAHL = Object.freeze(['reicherErpel', 'hitzkopf']);
+export const ERSTE_FIGUR = 'reicherErpel'; // Vorauswahl im ersten Level

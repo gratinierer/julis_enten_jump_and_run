@@ -40,7 +40,9 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     schutz: 0, // verbleibende Schutzzeit in Sekunden
     sicher: level.start,
     gegner,
-    ereignisse: [], // was in diesem Schritt geschah: 'abgrund', 'treffer', 'besiegt', 'neustart', 'taler', 'extraleben'
+    ereignisse: [], // was in diesem Schritt geschah: 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
+    ziel: level.ziel ? { x: level.ziel[0], y: level.ziel[1], b: level.ziel[2], h: level.ziel[3] } : null,
+    ausgang: null, // null = läuft; 'ziel' = Levelziel erreicht; 'verloren' = alle Leben weg (danach rechnet schritt nicht mehr)
     kamera: { x: 0 },
   };
 }
@@ -65,6 +67,7 @@ function sichereStelle(level, quelle, x) {
 }
 
 export function schritt(zustand, eingabe) {
+  if (zustand.ausgang) return { ...zustand, ereignisse: [] };
   const dt = SCHRITT_DAUER;
   const { level, ansicht } = zustand;
   const s = { ...zustand.spieler };
@@ -130,15 +133,15 @@ export function schritt(zustand, eingabe) {
     leben += erreicht - schwellen; schwellen = erreicht; ereignisse.push('extraleben');
   }
 
-  if (leben <= 0) {
-    const uebernahme = { talerDauerhaft: zustand.talerDauerhaft, schwellen };
-    return { ...neuesSpiel(zustand.quelle, uebernahme), ereignisse: [...ereignisse, 'neustart'] };
-  }
+  // Ausgang: alle Leben weg (der Ablauf geht zur Figurenwahl) oder Ziel erreicht.
+  let ausgang = null;
+  if (leben <= 0) { ausgang = 'verloren'; ereignisse.push('verloren'); }
+  else if (zustand.ziel && ueberlappt(s, zustand.ziel)) { ausgang = 'ziel'; ereignisse.push('ziel'); }
 
   // Kamera: folgt mit Vorsprung, bleibt in den Levelgrenzen.
   const ziel = s.x - ansicht.breite * KAMERA_VORSPRUNG;
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
   const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
 
-  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, ereignisse };
+  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, ausgang, ereignisse };
 }
