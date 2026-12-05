@@ -200,8 +200,9 @@ function gefahren(zustand, s, ereignisse) {
   let schutz = Math.max(0, zustand.schutz - SCHRITT_DAUER);
   const sicher = s.amBoden ? sichereStelle(zustand.level, zustand.quelle, s.x) : zustand.sicher;
 
-  if (s.y > zustand.level.hoehe + ABGRUND_TIEFE) {
-    leben -= 1; ereignisse.push('abgrund');
+  if (s.y > zustand.level.hoehe + ABGRUND_TIEFE) { // in der Schutzzeit kostet ein Sturz kein Leben
+    if (schutz <= 0) leben -= 1;
+    ereignisse.push('abgrund');
     s.x = sicher[0]; s.y = sicher[1]; s.vx = 0; s.vy = 0; s.amBoden = false;
   }
 

@@ -140,6 +140,16 @@ test('Sturz in den Abgrund kostet ein Leben und setzt an den Start zurück', () 
   assert.equal(z.spieler.y, 252);
 });
 
+test('Ein Sturz in der Schutzzeit kostet kein Leben, setzt aber an die sichere Stelle zurück', () => {
+  const z0 = neuesSpiel(TESTLEVEL);
+  const tief = { ...z0, schutz: 1, spieler: { ...z0.spieler, x: 200, y: TESTLEVEL.hoehe + 500 } };
+  const z = schritt(tief, KEINE_EINGABE);
+  assert.ok(z.ereignisse.includes('abgrund'));
+  assert.equal(z.leben, 3);
+  assert.equal(z.spieler.x, 40);
+  assert.equal(z.spieler.y, 252);
+});
+
 test('Nach einem Sturz geht es zur letzten sicheren Stelle aus den Level-Daten', () => {
   const level = { ...TESTLEVEL, start: [40, 252], sicherePunkte: [[300, 252]] };
   let z = wiederhole(neuesSpiel(level), { ...KEINE_EINGABE, rechts: true }, 60); // erreicht x > 300
