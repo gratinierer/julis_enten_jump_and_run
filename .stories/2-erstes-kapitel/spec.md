@@ -162,8 +162,9 @@ Zeichnungen tauschen.
   Laufzeit-Abhängigkeiten. Eigene Spielschleife mit fester Simulationsrate
   60 Hz, Rechteck-Kollision (AABB), Kamera mit Levelgrenzen; Zeichnen scharf
   über `devicePixelRatio`.
-- **JavaScript-Module** (abweichend vom Spike, der klassische Script-Tags für
-  `file://` nutzte): nötig, damit derselbe Spielkern im Browser und unter
+- **JavaScript-Module** (abweichend vom Verdict in 01, das klassische
+  Script-Tags für `file://` nennt; vom Nutzer am 2026-12-05 beim Abgleich der
+  Test-Schnittstelle in `to-spec` bestätigt): nötig, damit derselbe Spielkern im Browser und unter
   Node getestet wird. Folge: lokal über einen statischen Server
   (`python3 -m http.server`) starten, nicht per Doppelklick. Auf GitHub Pages
   ohne Einschränkung.
@@ -347,6 +348,10 @@ Figurenwahl → Phase1 (der Flinke) → Phase2 (der Werfer) → Phase3 (der Dick
   - [02](issues/done/02-touch-steuerung.md): Figurenwahl auch nach Verlust aller Leben (vor dem Neustart des Levels); Spiel pausiert während Gadget-Auswahl und im Hochformat; kein Pause-Knopf.
   - [03](issues/done/03-grafikstil.md): Taler bekommen ein Logo (Motiv offen).
   - [04](issues/done/04-bosskampf.md): Bosskampf-Arena ohne Abgründe und ohne Neffen/Erfinder; Münzen im Bosskampf nur aus Beutesäcken; Siegbildschirm „Kapitel 1 geschafft!“ als Ende des Kapitels.
+- **Abweichung von 01**: statt klassischer `<script>`-Tags JavaScript-Module,
+  damit der Spielkern unter Node testbar ist; Folge: kein Start per
+  Doppelklick, lokal über `python3 -m http.server`. Vom Nutzer am 2026-12-05
+  beim Abgleich der Test-Schnittstelle bestätigt.
 - **Offen, ohne die Umsetzung zu blockieren**: Motiv des Taler-Logos (bis
   Julian eines entwirft, ein schlichtes eigenes Symbol); Namen der Figuren
   (bis dahin Arbeitstitel); genaue Level-Layouts (entstehen in den Tickets als
