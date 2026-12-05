@@ -1,0 +1,16 @@
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  overscroll-behavior: none; font-family: sans-serif; }
+#spiel { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+.knopf { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); width: 76px; height: 76px;
+  border-radius: 50%; background: rgba(255,255,255,.3); border: 2px solid rgba(255,255,255,.6);
+  color: #fff; font: bold 30px sans-serif; display: flex; align-items: center; justify-content: center;
+  z-index: 6; touch-action: none; }
+.knopf.an { background: rgba(255,255,255,.6); }
+.knopf[data-taste=links] { left: calc(12px + env(safe-area-inset-left)); }
+.knopf[data-taste=rechts] { left: calc(104px + env(safe-area-inset-left)); }
+.knopf[data-taste=springen] { right: calc(12px + env(safe-area-inset-right)); width: 90px; height: 90px; }
+@media (hover: hover) and (pointer: fine) { .knopf { opacity: .5; } }
+#drehen { display: none; position: fixed; inset: 0; background: #222; color: #fff; z-index: 10;
+  align-items: center; justify-content: center; font-size: 22px; text-align: center; }
+@media (orientation: portrait) and (pointer: coarse) { #drehen { display: flex; } }
