@@ -150,14 +150,15 @@ function sichereStelle(level, quelle, x) {
   return ort;
 }
 
-export function schritt(zustand, eingabe) {
-  if (zustand.ausgang || zustand.erfinderOffen) return { ...zustand, ereignisse: [] };
-  const dt = SCHRITT_DAUER;
-  const { level, ansicht } = zustand;
-  const s = { ...zustand.spieler };
+// ---------- Teilschritte von schritt ----------
+// Jeder Teilschritt bekommt den alten Zustand und das, was vorher schon berechnet wurde,
+// und liefert nur die Felder, die er ändert. Ereignisse hängt er an die gemeinsame Liste.
 
-  const faktor = wirksameFaktoren(aktiveWirkungen(zustand));
-  const ereignisse = [];
+// Laufen, Springen, Jetpack und Schwerkraft; danach Bewegung mit Zusammenstößen.
+function bewegeSpieler(zustand, eingabe, faktor, ereignisse) {
+  const dt = SCHRITT_DAUER;
+  const { level } = zustand;
+  const s = { ...zustand.spieler };
   const steht = zustand.halt > 0; // nach einem Stolperer kurz stehen
   const springen = eingabe.springen && !steht;
   s.vx = steht ? 0 : ((eingabe.rechts ? 1 : 0) - (eingabe.links ? 1 : 0)) * LAUFTEMPO * faktor.tempo;
@@ -187,20 +188,24 @@ export function schritt(zustand, eingabe) {
     if (s.vy > 0) { s.y = f.y - s.h; s.amBoden = true; } else { s.y = f.y + f.h; }
     s.vy = 0;
   }
+  return s;
+}
 
+// Abgrund und Rennschnecken: kosten Leben, geben Schutzzeit; Draufspringen besiegt die Schnecke.
+// Ändert die Figur s (Rücksetzen, Abprall).
+function gefahren(zustand, s, ereignisse) {
   let leben = zustand.leben;
-  let schutz = Math.max(0, zustand.schutz - dt);
-  let sicher = zustand.sicher;
-  if (s.amBoden) sicher = sichereStelle(level, zustand.quelle, s.x);
+  let schutz = Math.max(0, zustand.schutz - SCHRITT_DAUER);
+  const sicher = s.amBoden ? sichereStelle(zustand.level, zustand.quelle, s.x) : zustand.sicher;
 
-  if (s.y > level.hoehe + ABGRUND_TIEFE) {
+  if (s.y > zustand.level.hoehe + ABGRUND_TIEFE) {
     leben -= 1; ereignisse.push('abgrund');
     s.x = sicher[0]; s.y = sicher[1]; s.vx = 0; s.vy = 0; s.amBoden = false;
   }
 
   const gegner = bewegeGegner(zustand.gegner).map((g) => {
     if (!g.lebt || !ueberlappt(s, g)) return g;
-    const vonOben = s.vy > 0 && s.y + s.h - s.vy * dt <= g.y + DRAUFSPRING_TOLERANZ;
+    const vonOben = s.vy > 0 && s.y + s.h - s.vy * SCHRITT_DAUER <= g.y + DRAUFSPRING_TOLERANZ;
     if (vonOben) {
       s.vy = -ABPRALL_KRAFT; s.amBoden = false; ereignisse.push('besiegt');
       return { ...g, lebt: false };
@@ -208,10 +213,12 @@ export function schritt(zustand, eingabe) {
     if (schutz <= 0) { leben -= 1; schutz = SCHUTZZEIT; ereignisse.push('treffer'); }
     return g;
   });
+  return { leben, schutz, sicher, gegner };
+}
 
-  // Taler einsammeln; jede neue Hunderterschwelle des Gesamtstands gibt ein Extraleben.
+// Taler einsammeln; jede neue Hunderterschwelle des Gesamtstands gibt ein Extraleben.
+function talerSchritt(zustand, s, leben, ereignisse) {
   const gesammelt = sammleTaler(zustand.taler, talerSammler(zustand, s));
-  const taler = gesammelt.taler;
   const talerLevel = zustand.talerLevel + gesammelt.anzahl;
   for (let i = 0; i < gesammelt.anzahl; i++) ereignisse.push('taler');
   let schwellen = zustand.schwellen;
@@ -219,8 +226,11 @@ export function schritt(zustand, eingabe) {
   if (erreicht > schwellen) {
     leben += erreicht - schwellen; schwellen = erreicht; ereignisse.push('extraleben');
   }
+  return { taler: gesammelt.taler, talerLevel, schwellen, leben };
+}
 
-  // Neffen treffen gibt einen Ruf; frischer Druck auf RUF ruft den Trupp (nur ohne laufenden Trupp).
+// Neffen treffen gibt einen Ruf; frischer Druck auf RUF ruft den Trupp (nur ohne laufenden Trupp).
+function rufSchritt(zustand, eingabe, s, ereignisse) {
   let { neffen, ruf, trupp } = zustand;
   if (neffen && !neffen.getroffen && ueberlappt(s, neffen)) {
     neffen = { ...neffen, getroffen: true }; ruf += 1; ereignisse.push('rufErhalten');
@@ -231,8 +241,11 @@ export function schritt(zustand, eingabe) {
     trupp -= 1;
     if (trupp === 0) ereignisse.push('truppEnde');
   }
+  return { neffen, ruf, trupp, rufGehalten: eingabe.ruf };
+}
 
-  // Hitzkopf: über einen Stolperstein laufen gibt einen Stolperer, der dritte löst die Wut aus.
+// Hitzkopf: über einen Stolperstein laufen gibt einen Stolperer, der dritte löst die Wut aus.
+function stolperSchritt(zustand, s, ereignisse) {
   let { stolpern, halt, wut } = zustand;
   halt = Math.max(0, halt - 1);
   const stolpersteine = zustand.stolpersteine.map((st) => {
@@ -246,8 +259,11 @@ export function schritt(zustand, eingabe) {
     wut -= 1;
     if (wut === 0) { stolpern = 0; ereignisse.push('wutEnde'); }
   }
+  return { stolpersteine, stolpern, halt, wut };
+}
 
-  // Erfinder treffen öffnet einmal die Gadget-Auswahl; das gewählte Gadget läuft ab.
+// Erfinder treffen öffnet einmal die Gadget-Auswahl; das gewählte Gadget läuft ab.
+function erfinderSchritt(zustand, s, ereignisse) {
   let { erfinder, erfinderOffen, gadget } = zustand;
   if (erfinder && !erfinder.getroffen && ueberlappt(s, erfinder)) {
     erfinder = { ...erfinder, getroffen: true }; erfinderOffen = true; ereignisse.push('erfinder');
@@ -256,17 +272,38 @@ export function schritt(zustand, eingabe) {
     gadget = { ...gadget, rest: gadget.rest - 1 };
     if (gadget.rest <= 0) { gadget = null; ereignisse.push('gadgetEnde'); }
   }
+  return { erfinder, erfinderOffen, gadget };
+}
 
-  // Ausgang: alle Leben weg (der Ablauf geht zur Figurenwahl) oder Ziel erreicht.
-  let ausgang = null;
-  if (leben <= 0) { ausgang = 'verloren'; ereignisse.push('verloren'); }
-  else if (zustand.ziel && ueberlappt(s, zustand.ziel)) { ausgang = 'ziel'; ereignisse.push('ziel'); }
+// Ausgang: alle Leben weg (der Ablauf geht zur Figurenwahl) oder Ziel erreicht.
+function ausgangPruefen(zustand, s, leben, ereignisse) {
+  if (leben <= 0) { ereignisse.push('verloren'); return 'verloren'; }
+  if (zustand.ziel && ueberlappt(s, zustand.ziel)) { ereignisse.push('ziel'); return 'ziel'; }
+  return null;
+}
 
-  // Kamera: folgt mit Vorsprung, bleibt in den Levelgrenzen.
+// Kamera: folgt mit Vorsprung, bleibt in den Levelgrenzen.
+function kameraSchritt(zustand, s) {
+  const { level, ansicht } = zustand;
   const ziel = s.x - ansicht.breite * KAMERA_VORSPRUNG;
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
-  const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
+  return { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
+}
 
-  if (ausgang) gadget = null; // Gadgets verfallen am Levelende
-  return { ...zustand, erfinder, erfinderOffen, gadget, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, stolpersteine, stolpern, halt, wut, neffen, ruf, trupp, rufGehalten: eingabe.ruf, ausgang, ereignisse };
+export function schritt(zustand, eingabe) {
+  if (zustand.ausgang || zustand.erfinderOffen) return { ...zustand, ereignisse: [] };
+  const ereignisse = [];
+  const faktor = wirksameFaktoren(aktiveWirkungen(zustand));
+  const spieler = bewegeSpieler(zustand, eingabe, faktor, ereignisse);
+  const gefahr = gefahren(zustand, spieler, ereignisse);
+  const taler = talerSchritt(zustand, spieler, gefahr.leben, ereignisse);
+  const ruf = rufSchritt(zustand, eingabe, spieler, ereignisse);
+  const stolper = stolperSchritt(zustand, spieler, ereignisse);
+  const erfinder = erfinderSchritt(zustand, spieler, ereignisse);
+  const ausgang = ausgangPruefen(zustand, spieler, taler.leben, ereignisse);
+  if (ausgang) erfinder.gadget = null; // Gadgets verfallen am Levelende
+  return {
+    ...zustand, ...gefahr, ...taler, ...ruf, ...stolper, ...erfinder,
+    spieler, kamera: kameraSchritt(zustand, spieler), ausgang, ereignisse,
+  };
 }
