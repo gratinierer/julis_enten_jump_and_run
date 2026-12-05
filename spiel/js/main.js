@@ -58,6 +58,9 @@ const QUELLEN_TEXT = { sprung: 'Sprung', tempo: 'Tempo' };
 const wirktBei = (quellen, quelle) =>
   Object.keys(QUELLEN_TEXT).filter((wert) => quellen[wert] === quelle).map((wert) => QUELLEN_TEXT[wert]).join(' + ');
 
+// Füllt einen Zeitbalken (anteil 0..1) in Prozent seiner Breite.
+const fuelleBalken = (fuellung, anteil) => { fuellung.style.width = `${Math.round(anteil * 100)}%`; };
+
 function zeigeWut(sekunden, anteil, hervorhebung) {
   const an = sekunden > 0;
   wutAnzeige.hidden = !an; wutRand.hidden = !an;
@@ -65,7 +68,7 @@ function zeigeWut(sekunden, anteil, hervorhebung) {
   wutAnzeige.classList.toggle('wirksam', an && hervorhebung !== '');
   if (!an) return;
   wutText.textContent = `WUT ${sekunden} s${hervorhebung ? ` · ${hervorhebung}` : ''}`;
-  wutFuellung.style.width = `${Math.round(anteil * 100)}%`;
+  fuelleBalken(wutFuellung, anteil);
   wutAnzeige.classList.toggle('blinkt', sekunden <= WUT_WARNUNG);
 }
 
@@ -83,7 +86,7 @@ function zeigeTrupp(sekunden, anteil, rufBereit) {
   rufKnopf.style.setProperty('--anteil', anteil.toFixed(3));
   if (!an) return;
   truppText.textContent = `TRUPP ${sekunden} s`;
-  truppFuellung.style.width = `${Math.round(anteil * 100)}%`;
+  fuelleBalken(truppFuellung, anteil);
   truppAnzeige.classList.toggle('blinkt', sekunden <= TRUPP_WARNUNG);
 }
 
@@ -112,7 +115,7 @@ function zeigeGadget(art, sekunden, anteil, hervorhebung) {
   hinweis.hidden = !(performance.now() < hinweisBis && fliegen);
   if (!an) return;
   gadgetText.textContent = `${GADGET_ANZEIGE[art]} ${sekunden} s${hervorhebung ? ` · ${hervorhebung}` : ''}`;
-  gadgetFuellung.style.width = `${Math.round(anteil * 100)}%`;
+  fuelleBalken(gadgetFuellung, anteil);
   gadgetAnzeige.classList.toggle('blinkt', sekunden <= GADGET_WARNUNG);
 }
 
