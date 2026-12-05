@@ -30,7 +30,7 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
 #stolpern { position: fixed; z-index: 5; pointer-events: none; line-height: 1;
   top: calc(70px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
   color: #fff; font-size: 18px; font-weight: bold; letter-spacing: 3px; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
-#stolpern[hidden], #wut[hidden], #trupp[hidden], #wutrand[hidden] { display: none; }
+#stolpern[hidden], #wut[hidden], #trupp[hidden], #gadget[hidden], #hinweis[hidden], #wutrand[hidden] { display: none; }
 #wut { position: fixed; z-index: 5; pointer-events: none; width: 150px;
   top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
   color: #fff; font-size: 16px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
@@ -41,7 +41,27 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
   color: #fff; font-size: 16px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 #trupp-balken { height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(0,0,0,.45); overflow: hidden; }
 #trupp-fuellung { height: 100%; width: 100%; background: #2a9d8f; }
-#trupp.blinkt, #wut.blinkt { animation: blinken .5s steps(2, jump-none) infinite; }
+#gadget { position: fixed; z-index: 5; pointer-events: none; width: 150px;
+  top: calc(108px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+  color: #fff; font-size: 16px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+#gadget-balken { height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(0,0,0,.45); overflow: hidden; }
+#gadget-fuellung { height: 100%; width: 100%; background: #4ea8ff; }
+#gadget.wirksam, #wut.wirksam { outline: 3px solid #ffbf1f; outline-offset: 3px; border-radius: 4px; }
+#hinweis { position: fixed; z-index: 5; pointer-events: none; left: 50%; transform: translateX(-50%);
+  bottom: calc(110px + env(safe-area-inset-bottom)); padding: 8px 16px; border-radius: 16px;
+  background: rgba(0,0,0,.65); color: #fff; font-size: 20px; font-weight: bold; }
+.knopf[data-taste=springen].fliegen { font-size: 18px; border-color: transparent;
+  background: conic-gradient(#4ea8ff calc(var(--anteil) * 1turn), rgba(255,255,255,.3) 0); }
+.knopf[data-taste=springen].fliegen.an { filter: brightness(1.4); }
+#gadgetfenster { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; background: rgba(20,40,70,.8); color: #fff;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#gadgetfenster[hidden] { display: none; }
+#gadgetfenster h1 { margin: 0; font-size: 24px; text-align: center; }
+#gadgetkarten { display: flex; gap: 12px; }
+#gadgetkarten .karte { width: 200px; max-width: 30vw; }
+#gadgetkarten .dauer { font-size: 22px; font-weight: bold; margin-top: 6px; color: #ffbf1f; }
+#trupp.blinkt, #wut.blinkt, #gadget.blinkt { animation: blinken .5s steps(2, jump-none) infinite; }
 @keyframes blinken { 0% { opacity: 1; } 100% { opacity: .25; } }
 #wutrand { position: fixed; inset: 0; z-index: 3; pointer-events: none;
   box-shadow: inset 0 0 70px 18px rgba(230,20,20,.75); animation: pulsieren 1s ease-in-out infinite alternate; }

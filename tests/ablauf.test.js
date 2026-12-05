@@ -134,3 +134,45 @@ test('Ruf und Trupp verfallen am Levelende; Enter im Level ist nur RUF', () => {
   assert.equal(a.spiel.ruf, 0);
   assert.equal(a.spiel.trupp, 0);
 });
+
+// --- Erfinder und Gadget-Fenster (Ticket 12) ---
+const MIT_ERFINDER = { ...TESTLEVEL, ziel: [1500, 200, 40, 100], erfinder: [60, 300] };
+const beimErfinderA = () => bisErfinder(starte(neuerAblauf([MIT_ERFINDER, LEVEL_B])));
+function bisErfinder(a) { for (let i = 0; i < 5 && a.bildschirm === 'level'; i++) a = ablaufSchritt(a, KEINE_EINGABE); return a; }
+
+test('Erfinder pausiert das Level; Spielzustand bleibt stehen', () => {
+  const a = beimErfinderA();
+  assert.equal(a.bildschirm, 'gadget');
+  const b = ablaufSchritt(a, { ...KEINE_EINGABE, rechts: true });
+  assert.equal(b.spiel.spieler.x, a.spiel.spieler.x);
+  assert.equal(b.bildschirm, 'gadget');
+});
+
+test('←/→ bewegen den Rahmen, Enter wählt und das Level läuft weiter', () => {
+  let a = beimErfinderA();
+  assert.equal(a.gadgetAuswahl, 'supersprung');
+  a = ablaufSchritt(a, KEINE_EINGABE, menue({ auswahlRechts: true }));
+  a = ablaufSchritt(a, KEINE_EINGABE, menue({ auswahlRechts: true }));
+  assert.equal(a.gadgetAuswahl, 'jetpack');
+  a = ablaufSchritt(a, KEINE_EINGABE, menue({ auswahlRechts: true }));
+  assert.equal(a.gadgetAuswahl, 'jetpack', 'am Rand bleibt der Rahmen stehen');
+  a = ablaufSchritt(a, KEINE_EINGABE, LOS);
+  assert.equal(a.bildschirm, 'level');
+  assert.equal(a.gadgetArt, 'jetpack');
+  assert.equal(a.gadgetSekunden, 10);
+});
+
+test('Antippen einer Karte wählt sofort', () => {
+  const a = ablaufSchritt(beimErfinderA(), KEINE_EINGABE, menue({ karte: 'turbo' }));
+  assert.equal(a.bildschirm, 'level');
+  assert.equal(a.gadgetArt, 'turbo');
+  assert.equal(a.gadgetSekunden, 20);
+});
+
+test('Gadget verfällt am Levelende, das nächste Level startet ohne', () => {
+  let a = ablaufSchritt(beimErfinderA(), KEINE_EINGABE, menue({ karte: 'turbo' }));
+  a = { ...a, spiel: { ...a.spiel, ziel: { ...a.spiel.spieler } } };
+  a = bisAusgang(a);
+  assert.equal(a.bildschirm, 'wahl');
+  assert.equal(a.gadgetArt, null);
+});

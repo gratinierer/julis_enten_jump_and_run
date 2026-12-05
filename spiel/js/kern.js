@@ -8,6 +8,7 @@ import {
   START_LEBEN, TALER_RADIUS, TALER_SCHWELLE, SCHUTZZEIT, RENNSCHNECKE, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
   STOLPER_BIS_WUT, STOLPER_HALT, WUT_DAUER, KEINE_WIRKUNG, WUT_WIRKUNG,
   TRUPP_DAUER, TRUPP_RADIUS_FIGUREN, NEFFEN_BREITE, NEFFEN_HOEHE,
+  GADGET_DAUER, GADGET_WIRKUNG, JETPACK_SCHUB, JETPACK_STEIGTEMPO, ERFINDER_BREITE, ERFINDER_HOEHE,
 } from './konfig.js';
 
 export { SCHRITT_DAUER, ANSICHT };
@@ -27,8 +28,31 @@ export function wirksameFaktoren(wirkungen) {
   }), KEINE_WIRKUNG);
 }
 
-// Alle gerade aktiven Wirkungen der Figur. Ticket 12 hängt hier die Gadgets an.
-const aktiveWirkungen = (zustand) => (zustand.wut > 0 ? [WUT_WIRKUNG] : []);
+// Alle gerade aktiven Wirkungen der Figur: Wut und das gewählte Gadget.
+const aktiveWirkungen = (zustand) => [
+  ...(zustand.wut > 0 ? [WUT_WIRKUNG] : []),
+  ...(zustand.gadget ? [GADGET_WIRKUNG[zustand.gadget.art]] : []),
+];
+
+// Für die Anzeige: woher kommt der gerade geltende Wert je Eigenschaft ('wut', 'gadget' oder null)?
+export function wirksameQuellen(zustand) {
+  const wut = zustand.wut > 0 ? WUT_WIRKUNG : KEINE_WIRKUNG;
+  const gadget = zustand.gadget ? GADGET_WIRKUNG[zustand.gadget.art] : KEINE_WIRKUNG;
+  const quelle = (wert) => {
+    if (gadget[wert] > 1 && gadget[wert] >= wut[wert]) return 'gadget';
+    return wut[wert] > 1 ? 'wut' : null;
+  };
+  return { sprung: quelle('sprung'), tempo: quelle('tempo') };
+}
+
+// Der Jetpack fliegt, solange das Gadget läuft und Sprung gehalten wird.
+const jetpackAktiv = (zustand) => zustand.gadget?.art === 'jetpack';
+
+// Der Spieler hat im Erfinder-Fenster ein Gadget gewählt: das Spiel läuft weiter.
+export function waehleGadget(zustand, art) {
+  if (!zustand.erfinderOffen || !(art in GADGET_DAUER)) return zustand;
+  return { ...zustand, erfinderOffen: false, gadget: { art, rest: inSchritten(GADGET_DAUER[art]) }, ereignisse: ['gadgetGewaehlt'] };
+}
 
 // Wer Taler einsammelt: die Figur (nicht in der Wut) und der Trupp (auch in der Wut).
 // Ein Sammler ist eine Funktion: erreicht er diesen Taler?
@@ -68,6 +92,9 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
   const neffen = level.neffen
     ? { x: level.neffen[0] - NEFFEN_BREITE / 2, y: level.neffen[1] - NEFFEN_HOEHE, b: NEFFEN_BREITE, h: NEFFEN_HOEHE, getroffen: false }
     : null;
+  const erfinder = level.erfinder
+    ? { x: level.erfinder[0] - ERFINDER_BREITE / 2, y: level.erfinder[1] - ERFINDER_HOEHE, b: ERFINDER_BREITE, h: ERFINDER_HOEHE, getroffen: false }
+    : null;
   return {
     quelle: level,
     figur,
@@ -89,13 +116,16 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     stolpern: 0, // Stolperzähler (nur Hitzkopf)
     halt: 0, // verbleibende Schritte, in denen die Figur nach einem Stolperer steht
     wut: 0, // verbleibende Wut-Schritte (restSekunden für die Anzeige)
-    ereignisse: [], // was in diesem Schritt geschah: 'stolpern', 'wut', 'wutEnde', 'rufErhalten', 'trupp', 'truppEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
+    ereignisse: [], // was in diesem Schritt geschah: 'stolpern', 'wut', 'wutEnde', 'rufErhalten', 'trupp', 'truppEnde', 'erfinder', 'gadgetGewaehlt', 'gadgetEnde', 'abgrund', 'treffer', 'besiegt', 'taler', 'extraleben', 'ziel', 'verloren'
     ziel: level.ziel ? { x: level.ziel[0], y: level.ziel[1], b: level.ziel[2], h: level.ziel[3] } : null,
     ausgang: null, // null = läuft; 'ziel' = Levelziel erreicht; 'verloren' = alle Leben weg (danach rechnet schritt nicht mehr)
     neffen, // feste Begegnung mit den drei Neffen (null = keine); gibt genau 1 Ruf
     ruf: 0, // verfügbare Pfadfinder-Rufe (0 oder 1)
     trupp: 0, // verbleibende Schritte, in denen der Trupp Taler sammelt
     rufGehalten: false, // Ruf-Taste im letzten Schritt gedrückt (Auslösung nur bei frischem Druck)
+    erfinder, // feste Begegnung mit dem Erfinder (null = keiner); pausiert das Spiel genau einmal
+    erfinderOffen: false, // true = Auswahlfenster offen, schritt rechnet nicht, bis waehleGadget aufgerufen wird
+    gadget: null, // gewähltes Gadget { art, rest } mit Restschritten, oder null
     kamera: { x: 0 },
   };
 }
@@ -120,7 +150,7 @@ function sichereStelle(level, quelle, x) {
 }
 
 export function schritt(zustand, eingabe) {
-  if (zustand.ausgang) return { ...zustand, ereignisse: [] };
+  if (zustand.ausgang || zustand.erfinderOffen) return { ...zustand, ereignisse: [] };
   const dt = SCHRITT_DAUER;
   const { level, ansicht } = zustand;
   const s = { ...zustand.spieler };
@@ -132,11 +162,12 @@ export function schritt(zustand, eingabe) {
   if (s.vx !== 0) s.blick = Math.sign(s.vx);
 
   s.luftzeit = s.amBoden ? 0 : s.luftzeit + dt;
-  if (springen && !s.sprungGehalten && s.luftzeit <= KOJOTENZEIT) {
+  if (springen && !jetpackAktiv(zustand) && !s.sprungGehalten && s.luftzeit <= KOJOTENZEIT) {
     s.vy = -SPRUNGKRAFT * faktor.sprung;
     s.luftzeit = KOJOTENZEIT + 1; // kein zweiter Sprung
   }
   s.sprungGehalten = springen;
+  if (jetpackAktiv(zustand) && springen) s.vy = Math.max(s.vy - JETPACK_SCHUB * dt, -JETPACK_STEIGTEMPO);
   s.vy = Math.min(s.vy + SCHWERKRAFT * dt, MAX_FALLTEMPO);
 
   // Achsen getrennt bewegen, damit Wände und Böden sauber unterscheidbar sind.
@@ -213,6 +244,16 @@ export function schritt(zustand, eingabe) {
     if (wut === 0) { stolpern = 0; ereignisse.push('wutEnde'); }
   }
 
+  // Erfinder treffen öffnet einmal die Gadget-Auswahl; das gewählte Gadget läuft ab.
+  let { erfinder, erfinderOffen, gadget } = zustand;
+  if (erfinder && !erfinder.getroffen && ueberlappt(s, erfinder)) {
+    erfinder = { ...erfinder, getroffen: true }; erfinderOffen = true; ereignisse.push('erfinder');
+  }
+  if (gadget) {
+    gadget = { ...gadget, rest: gadget.rest - 1 };
+    if (gadget.rest <= 0) { gadget = null; ereignisse.push('gadgetEnde'); }
+  }
+
   // Ausgang: alle Leben weg (der Ablauf geht zur Figurenwahl) oder Ziel erreicht.
   let ausgang = null;
   if (leben <= 0) { ausgang = 'verloren'; ereignisse.push('verloren'); }
@@ -223,5 +264,6 @@ export function schritt(zustand, eingabe) {
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
   const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
 
-  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, stolpersteine, stolpern, halt, wut, neffen, ruf, trupp, rufGehalten: eingabe.ruf, ausgang, ereignisse };
+  if (ausgang) gadget = null; // Gadgets verfallen am Levelende
+  return { ...zustand, erfinder, erfinderOffen, gadget, spieler: s, kamera, leben, schutz, sicher, gegner, taler, talerLevel, schwellen, stolpersteine, stolpern, halt, wut, neffen, ruf, trupp, rufGehalten: eingabe.ruf, ausgang, ereignisse };
 }

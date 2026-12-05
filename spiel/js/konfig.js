@@ -30,6 +30,24 @@ export const WUT_WARNUNG = 3; // so viele letzte Sekunden blinkt der WUT-Balken
 export const KEINE_WIRKUNG = Object.freeze({ sprung: 1, tempo: 1 });
 export const WUT_WIRKUNG = Object.freeze({ sprung: 1.15, tempo: 1.35 });
 
+// Erfinder und Gadgets: Wahl in Kartenreihenfolge, Dauer in Sekunden, Wirkung als Faktoren.
+// Supersprung springt höher als die Wut, läuft aber langsamer; Turbo läuft schneller als die Wut,
+// springt aber niedriger: mit Wut gilt je Wert der stärkere (siehe wirksameFaktoren in kern.js).
+export const GADGET_WAHL = Object.freeze(['supersprung', 'turbo', 'jetpack']);
+export const GADGET_DAUER = Object.freeze({ supersprung: 20, turbo: 20, jetpack: 10 });
+export const GADGET_WARNUNG = 3; // so viele letzte Sekunden blinkt der Gadget-Balken
+export const GADGET_WIRKUNG = Object.freeze({
+  supersprung: Object.freeze({ sprung: 1.3, tempo: 1 }),
+  turbo: Object.freeze({ sprung: 1, tempo: 1.6 }),
+  jetpack: KEINE_WIRKUNG,
+});
+export const JETPACK_SCHUB = 3200; // Beschleunigung nach oben bei gehaltenem Sprung (größer als SCHWERKRAFT)
+export const JETPACK_STEIGTEMPO = 260; // so schnell steigt die Figur höchstens
+export const ERFINDER_BREITE = 50; // Breite der Begegnungszone des Erfinders (Hitbox, Unterkante = y)
+export const ERFINDER_HOEHE = 48;
+export const ERFINDER_GROESSE = 52; // gezeichnete Höhe des Erfinders
+export const JETPACK_HINWEIS_DAUER = 2; // Sekunden, die der einmalige Hinweis zum Jetpack steht (Anzeige)
+
 // Pfadfinder-Ruf: Neffen geben einen Ruf, der Trupp sammelt Taler um die Figur
 export const TRUPP_DAUER = 15; // Sekunden, die der gerufene Trupp Taler einsammelt
 export const TRUPP_WARNUNG = 3; // so viele letzte Sekunden blinkt der TRUPP-Balken

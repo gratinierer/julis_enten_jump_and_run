@@ -3,7 +3,7 @@
 // stil.js und figuren.js; hier steht nur, was wo hingezeichnet wird.
 import { STIL } from './stil.js';
 import { drawFigur } from './figuren.js';
-import { TALER_RADIUS, FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE, NEFFEN_GROESSE, NEFFEN_FIGUREN } from './konfig.js';
+import { TALER_RADIUS, FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE, NEFFEN_GROESSE, NEFFEN_FIGUREN, ERFINDER_GROESSE } from './konfig.js';
 
 const WOLKEN_PARALLAX = 0.2; // Wolken wandern langsamer als die Kamera
 
@@ -61,6 +61,41 @@ function zeichneNeffen(ctx, neffen, kameraX, ansicht, zeit) {
   });
 }
 
+// Der Erfinder steht an seiner festen Stelle und schaut zur Figur.
+function zeichneErfinder(ctx, erfinder, kameraX, ansicht, zeit) {
+  if (!erfinder || !sichtbar(erfinder, kameraX, ansicht)) return;
+  drawFigur(ctx, 'erfinder', erfinder.x + erfinder.b / 2, erfinder.y + erfinder.h, ERFINDER_GROESSE, { t: zeit, walk: false, face: -1 });
+}
+
+// Einfache Zeichen am Entchen für das aktive Gadget: Stiefelfedern, Tempostriche oder Jetpack mit Flamme.
+function zeichneGadget(ctx, s, gadget, zeit) {
+  const mx = s.x + s.b / 2;
+  const fuss = s.y + s.h;
+  ctx.save();
+  if (gadget.art === 'supersprung') {
+    ctx.strokeStyle = '#4ea8ff'; ctx.lineWidth = 3;
+    for (const dx of [-8, 8]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 4; i++) ctx.lineTo(mx + dx + (i % 2 ? 3 : -3), fuss + 2 - i * 2);
+      ctx.stroke();
+    }
+  } else if (gadget.art === 'turbo') {
+    ctx.strokeStyle = '#ffbf1f'; ctx.lineWidth = 3;
+    for (let i = 0; i < 3; i++) {
+      const y = fuss - 8 - i * 9;
+      ctx.beginPath(); ctx.moveTo(mx - s.blick * 22, y); ctx.lineTo(mx - s.blick * (34 + 6 * ((zeit * 12 + i) % 2)), y); ctx.stroke();
+    }
+  } else {
+    const rx = mx - s.blick * 20;
+    ctx.fillStyle = '#7a7f8c'; ctx.fillRect(rx - 5, s.y + 12, 10, 20);
+    if (!s.amBoden) {
+      ctx.fillStyle = Math.floor(zeit * 20) % 2 ? '#ffbf1f' : '#e63946';
+      ctx.beginPath(); ctx.moveTo(rx - 4, s.y + 32); ctx.lineTo(rx + 4, s.y + 32); ctx.lineTo(rx, s.y + 44 + (zeit * 40) % 5); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function zeichneTrupp(ctx, s, zeit) {
   NEFFEN_FIGUREN.forEach((id, i) => {
     const x = s.x + s.b / 2 - s.blick * (34 + 26 * i);
@@ -96,8 +131,10 @@ export function zeichne(ctx, zustand, zeit = 0, figur = 'reicherErpel') {
   zeichneSteine(ctx, zustand.stolpersteine, kamera.x, ansicht);
   zeichneTaler(ctx, zustand.taler, kamera.x, ansicht, zeit);
   zeichneNeffen(ctx, zustand.neffen, kamera.x, ansicht, zeit);
+  zeichneErfinder(ctx, zustand.erfinder, kamera.x, ansicht, zeit);
   zeichneGegner(ctx, zustand.gegner, kamera.x, ansicht, zeit);
   if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit, figur, zustand.wut > 0);
+  if (zustand.gadget && !blinktAus(zustand.schutz)) zeichneGadget(ctx, zustand.spieler, zustand.gadget, zeit);
   if (zustand.trupp > 0) zeichneTrupp(ctx, zustand.spieler, zeit);
   if (zustand.halt > 0) zeichneStolperText(ctx, zustand.spieler);
   ctx.restore();

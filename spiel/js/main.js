@@ -1,8 +1,9 @@
 // Start: verbindet Kern, Level, Eingabe und Renderer; Schleife mit festem 60-Hz-Takt.
 import { neuesSpiel, SCHRITT_DAUER } from './kern.js';
 import { KAPITEL } from './level.js';
-import { neuerAblauf, ablaufSchritt, FIGUREN_KARTEN, KEINE_MENUEEINGABE } from './ablauf.js';
-import { FIGUREN_WAHL, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG } from './konfig.js';
+import { neuerAblauf, ablaufSchritt, FIGUREN_KARTEN, GADGET_KARTEN, GADGET_ANZEIGE, KEINE_MENUEEINGABE } from './ablauf.js';
+import { FIGUREN_WAHL, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG,
+  GADGET_WAHL, GADGET_DAUER, GADGET_WARNUNG, JETPACK_HINWEIS_DAUER } from './konfig.js';
 import { drawFigur } from './figuren.js';
 import { erstelleEingabe } from './eingabe.js';
 import { zeichne } from './renderer.js';
@@ -50,12 +51,18 @@ const wutAnzeige = document.getElementById('wut');
 const wutText = document.getElementById('wut-text');
 const wutFuellung = document.getElementById('wut-fuellung');
 const wutRand = document.getElementById('wutrand');
-function zeigeWut(sekunden, anteil) {
+const QUELLEN_TEXT = { sprung: 'Sprung', tempo: 'Tempo' };
+// Nennt die Eigenschaften, bei denen diese Quelle gerade gilt (nur wenn Wut und Gadget zusammen laufen).
+const wirktBei = (quellen, quelle) =>
+  Object.keys(QUELLEN_TEXT).filter((wert) => quellen[wert] === quelle).map((wert) => QUELLEN_TEXT[wert]).join(' + ');
+
+function zeigeWut(sekunden, anteil, hervorhebung) {
   const an = sekunden > 0;
   wutAnzeige.hidden = !an; wutRand.hidden = !an;
   talerAnzeige.classList.toggle('grau', an);
+  wutAnzeige.classList.toggle('wirksam', an && hervorhebung !== '');
   if (!an) return;
-  wutText.textContent = `WUT ${sekunden} s`;
+  wutText.textContent = `WUT ${sekunden} s${hervorhebung ? ` · ${hervorhebung}` : ''}`;
   wutFuellung.style.width = `${Math.round(anteil * 100)}%`;
   wutAnzeige.classList.toggle('blinkt', sekunden <= WUT_WARNUNG);
 }
@@ -76,6 +83,53 @@ function zeigeTrupp(sekunden, anteil, rufBereit) {
   truppText.textContent = `TRUPP ${sekunden} s`;
   truppFuellung.style.width = `${Math.round(anteil * 100)}%`;
   truppAnzeige.classList.toggle('blinkt', sekunden <= TRUPP_WARNUNG);
+}
+
+// Gadget-Balken unter dem TRUPP-Balken (letzte Sekunden blinkend); der Sprungknopf wird beim
+// Jetpack zu FLIEGEN mit Restzeit-Ring, der Hinweis dazu erscheint nur beim ersten Mal.
+const gadgetAnzeige = document.getElementById('gadget');
+const gadgetText = document.getElementById('gadget-text');
+const gadgetFuellung = document.getElementById('gadget-fuellung');
+const sprungKnopf = document.querySelector('.knopf[data-taste=springen]');
+const hinweis = document.getElementById('hinweis');
+let hinweisGezeigt = false;
+let hinweisBis = 0;
+function zeigeGadget(art, sekunden, anteil, hervorhebung) {
+  const an = art !== null;
+  gadgetAnzeige.hidden = !an;
+  gadgetAnzeige.classList.toggle('wirksam', an && hervorhebung !== '');
+  const fliegen = art === 'jetpack';
+  sprungKnopf.classList.toggle('fliegen', fliegen);
+  const beschriftung = fliegen ? 'FLIEGEN' : '▲';
+  if (sprungKnopf.textContent !== beschriftung) sprungKnopf.textContent = beschriftung;
+  sprungKnopf.style.setProperty('--anteil', anteil.toFixed(3));
+  if (fliegen && !hinweisGezeigt) {
+    hinweisGezeigt = true; hinweisBis = performance.now() + JETPACK_HINWEIS_DAUER * 1000;
+    hinweis.textContent = 'Sprung halten zum Fliegen';
+  }
+  hinweis.hidden = !(performance.now() < hinweisBis && fliegen);
+  if (!an) return;
+  gadgetText.textContent = `${GADGET_ANZEIGE[art]} ${sekunden} s${hervorhebung ? ` · ${hervorhebung}` : ''}`;
+  gadgetFuellung.style.width = `${Math.round(anteil * 100)}%`;
+  gadgetAnzeige.classList.toggle('blinkt', sekunden <= GADGET_WARNUNG);
+}
+
+// Gadget-Fenster beim Erfinder: drei Karten, Antippen wählt sofort.
+const gadgetFenster = document.getElementById('gadgetfenster');
+const gadgetKartenEl = new Map();
+for (const id of GADGET_WAHL) {
+  const el = document.createElement('div');
+  el.className = 'karte';
+  const name = document.createElement('div');
+  name.className = 'name'; name.textContent = GADGET_KARTEN[id].name;
+  const regel = document.createElement('div');
+  regel.className = 'regel'; regel.textContent = GADGET_KARTEN[id].regel;
+  const dauer = document.createElement('div');
+  dauer.className = 'dauer'; dauer.textContent = `${GADGET_DAUER[id]} s`;
+  el.append(name, regel, dauer);
+  el.addEventListener('pointerdown', () => { menueEingabe.karte = id; });
+  document.getElementById('gadgetkarten').append(el);
+  gadgetKartenEl.set(id, el);
 }
 
 // Figurenwahl und Kapitelende: DOM über dem Canvas, Texte nur per textContent.
@@ -106,7 +160,7 @@ function beiLosGeste() {}
 
 losKnopf.addEventListener('click', () => { beiLosGeste(); menueEingabe.bestaetigen = true; });
 window.addEventListener('keydown', (e) => {
-  if (ablauf.bildschirm === 'level' || e.repeat) return;
+  if (ablauf.bildschirm === 'level' || e.repeat) return; // Enter im Level ist RUF (eingabe.js)
   if (e.key === 'ArrowLeft') menueEingabe.auswahlLinks = true;
   else if (e.key === 'ArrowRight') menueEingabe.auswahlRechts = true;
   else if (e.key === 'Enter') { beiLosGeste(); menueEingabe.bestaetigen = true; }
@@ -118,7 +172,9 @@ let angezeigterBildschirm = null;
 function zeigeMenue() {
   const { bildschirm, levelNr } = ablauf;
   document.body.dataset.bildschirm = bildschirm;
-  menue.hidden = bildschirm === 'level';
+  menue.hidden = bildschirm === 'level' || bildschirm === 'gadget';
+  gadgetFenster.hidden = bildschirm !== 'gadget';
+  for (const [id, el] of gadgetKartenEl) el.classList.toggle('gewaehlt', id === ablauf.gadgetAuswahl);
   if (bildschirm !== angezeigterBildschirm) {
     angezeigterBildschirm = bildschirm;
     const ende = bildschirm === 'ende';
@@ -159,7 +215,10 @@ function bild(jetzt) {
   zeigeLeben(ablauf.leben);
   zeigeTaler(ablauf.taler);
   zeigeStolpern(ablauf.stolpern);
-  zeigeWut(ablauf.wutSekunden, ablauf.spiel ? ablauf.spiel.wut * SCHRITT_DAUER / WUT_DAUER : 0);
+  const beide = ablauf.wutSekunden > 0 && ablauf.gadgetArt !== null;
+  const nur = (quelle) => (beide ? wirktBei(ablauf.quellen, quelle) : '');
+  zeigeWut(ablauf.wutSekunden, ablauf.spiel ? ablauf.spiel.wut * SCHRITT_DAUER / WUT_DAUER : 0, nur('wut'));
+  zeigeGadget(ablauf.gadgetArt, ablauf.gadgetSekunden, ablauf.gadgetAnteil, nur('gadget'));
   zeigeTrupp(ablauf.truppSekunden, ablauf.spiel ? ablauf.spiel.trupp * SCHRITT_DAUER / TRUPP_DAUER : 0, ablauf.rufBereit);
   zeichne(ctx, ablauf.spiel ?? vorschau, jetzt / 1000, ablauf.figur ?? ablauf.auswahl);
   requestAnimationFrame(bild);

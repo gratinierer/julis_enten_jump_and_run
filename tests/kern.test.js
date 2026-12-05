@@ -435,3 +435,97 @@ test('Während der Wut ohne Trupp sammelt die Figur nichts', () => {
   const z = wiederhole({ ...neuesSpiel(RUFLEVEL), wut: 600 }, KEINE_EINGABE, 5);
   assert.equal(z.talerLevel, 0);
 });
+
+// --- Erfinder und Gadgets (Ticket 12) ---
+import { waehleGadget, wirksameQuellen } from '../spiel/js/kern.js';
+import { GADGET_DAUER, GADGET_WIRKUNG, JETPACK_STEIGTEMPO } from '../spiel/js/konfig.js';
+
+const ERFINDER_LEVEL = { ...TESTLEVEL, erfinder: [60, 300] };
+const beimErfinder = () => wiederhole(neuesSpiel(ERFINDER_LEVEL), KEINE_EINGABE, 3);
+
+test('Erfinder treffen öffnet die Auswahl und pausiert das Spiel, nur einmal', () => {
+  const z = beimErfinder();
+  assert.equal(z.erfinderOffen, true);
+  const gefroren = wiederhole(z, { ...KEINE_EINGABE, rechts: true }, 30);
+  assert.equal(gefroren.spieler.x, z.spieler.x, 'während der Auswahl steht alles still');
+  const weiter = wiederhole(waehleGadget(z, 'turbo'), KEINE_EINGABE, 2);
+  assert.equal(weiter.erfinderOffen, false, 'kein zweites Öffnen an derselben Stelle');
+});
+
+test('Ohne Erfinder im Level öffnet sich nichts', () => {
+  assert.equal(wiederhole(neuesSpiel(TESTLEVEL), KEINE_EINGABE, 10).erfinderOffen, false);
+});
+
+test('Gadget wählen: Dauer 20/20/10 s, danach verfällt es mit Ereignis', () => {
+  for (const art of ['supersprung', 'turbo', 'jetpack']) {
+    let z = waehleGadget(beimErfinder(), art);
+    assert.deepEqual(z.ereignisse, ['gadgetGewaehlt']);
+    assert.equal(restSekunden(z.gadget.rest), GADGET_DAUER[art]);
+    z = wiederhole(z, KEINE_EINGABE, GADGET_DAUER[art] * 60 - 1);
+    assert.ok(z.gadget, `${art} läuft noch kurz vor Ablauf`);
+    z = schritt(z, KEINE_EINGABE);
+    assert.equal(z.gadget, null);
+    assert.ok(z.ereignisse.includes('gadgetEnde'));
+  }
+});
+
+test('Unbekannte Wahl oder Wahl ohne offenes Fenster ändert nichts', () => {
+  const z = beimErfinder();
+  assert.equal(waehleGadget(z, 'unsinn'), z);
+  const frei = waehleGadget(z, 'turbo');
+  assert.equal(waehleGadget(frei, 'jetpack'), frei);
+});
+
+const sprunghoehe = (z) => {
+  z = wiederhole(z, KEINE_EINGABE, 5);
+  const boden = z.spieler.y;
+  let hoechster = boden;
+  z = schritt(z, { ...KEINE_EINGABE, springen: true });
+  for (let i = 0; i < 80; i++) { z = schritt(z, KEINE_EINGABE); hoechster = Math.min(hoechster, z.spieler.y); }
+  return boden - hoechster;
+};
+
+test('Supersprung springt höher, Turbo läuft schneller', () => {
+  const normal = sprunghoehe(neuesSpiel(ERFINDER_LEVEL));
+  const super_ = sprunghoehe(waehleGadget(beimErfinder(), 'supersprung'));
+  assert.ok(super_ > normal * 1.3, 'deutlich höher');
+  const lauf = (z) => wiederhole(z, { ...KEINE_EINGABE, rechts: true }, 30).spieler.x - z.spieler.x;
+  const turbo = lauf(waehleGadget(beimErfinder(), 'turbo'));
+  assert.ok(turbo > lauf(beimErfinder()) * 1.5);
+});
+
+test('Jetpack: Sprung halten steigt gedeckelt, loslassen fällt, Boden trägt wieder', () => {
+  let z = waehleGadget(beimErfinder(), 'jetpack');
+  const boden = z.spieler.y;
+  z = wiederhole(z, { ...KEINE_EINGABE, springen: true }, 90);
+  assert.ok(boden - z.spieler.y > 150, 'fliegt hoch, auch über Sprunghöhe hinaus');
+  assert.ok(z.spieler.vy >= -JETPACK_STEIGTEMPO, 'Steigen ist gedeckelt');
+  z = wiederhole(z, KEINE_EINGABE, 150);
+  assert.equal(z.spieler.amBoden, true);
+  assert.ok(z.gadget, 'Jetpack läuft noch (4 s von 10 s vorbei)');
+  z = wiederhole(z, { ...KEINE_EINGABE, springen: true }, 400);
+  assert.equal(z.gadget, null);
+  z = wiederhole(z, KEINE_EINGABE, 200);
+  assert.equal(z.spieler.amBoden, true);
+});
+
+test('Wut + Gadget: je Wert der stärkere, nie die Summe', () => {
+  const mitWut = (art) => ({ ...waehleGadget(beimErfinder(), art), wut: 600 });
+  let f = wirksameFaktoren([WUT_WIRKUNG, GADGET_WIRKUNG.supersprung]);
+  assert.deepEqual(f, { sprung: GADGET_WIRKUNG.supersprung.sprung, tempo: WUT_WIRKUNG.tempo });
+  f = wirksameFaktoren([WUT_WIRKUNG, GADGET_WIRKUNG.turbo]);
+  assert.deepEqual(f, { sprung: WUT_WIRKUNG.sprung, tempo: GADGET_WIRKUNG.turbo.tempo });
+  assert.deepEqual(wirksameQuellen(mitWut('supersprung')), { sprung: 'gadget', tempo: 'wut' });
+  assert.deepEqual(wirksameQuellen(mitWut('turbo')), { sprung: 'wut', tempo: 'gadget' });
+  assert.deepEqual(wirksameQuellen(mitWut('jetpack')), { sprung: 'wut', tempo: 'wut' });
+  assert.deepEqual(wirksameQuellen(beimErfinder()), { sprung: null, tempo: null });
+  const lauf = (z) => wiederhole(z, { ...KEINE_EINGABE, rechts: true }, 30).spieler.x - z.spieler.x;
+  assert.ok(Math.abs(lauf(mitWut('supersprung')) - lauf(mitWut('jetpack'))) < 1e-6, 'Tempo bleibt das der Wut');
+});
+
+test('Gadget verfällt am Levelende', () => {
+  let z = waehleGadget(wiederhole(neuesSpiel({ ...ERFINDER_LEVEL, ziel: [200, 200, 40, 100] }), KEINE_EINGABE, 3), 'turbo');
+  z = wiederhole(z, { ...KEINE_EINGABE, rechts: true }, 120);
+  assert.equal(z.ausgang, 'ziel');
+  assert.equal(z.gadget, null);
+});
