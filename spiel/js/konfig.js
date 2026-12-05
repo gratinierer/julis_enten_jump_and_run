@@ -70,3 +70,34 @@ export const SCHNECKEN_GROESSE = 36; // Höhe der gezeichneten Rennschnecke
 // Figurenwahl: die wählbaren Figuren in Kartenreihenfolge (Texte stehen in ablauf.js)
 export const FIGUREN_WAHL = Object.freeze(['reicherErpel', 'hitzkopf']);
 export const ERSTE_FIGUR = 'reicherErpel'; // Vorauswahl im ersten Level
+
+// Bosskampf gegen die Räuberbande (Zeiten in Sekunden, Tempo in Pixel pro Sekunde)
+export const BOSS_INTRO = 2; // „Die Räuberbande!“, die Räuber rühren sich noch nicht
+export const BOSS_PAUSE = 1; // Pause nach einem besiegten Räuber, bis der nächste kommt
+export const RAEUBER_TREFFER = 2; // Treffer je Räuber
+export const RAEUBER_SCHUTZ = 1.5; // Sekunden blinkend, unverwundbar und harmlos nach einem Treffer
+export const BOSS_TALER_PRO_TREFFER = 5; // Taler aus dem Beutesack je Treffer
+export const BOSS_TALER_MAX = 30; // höchstens so viele Taler im ganzen Kampf
+export const BOSS_TALER_ABSTAND = 26; // Abstand der herausfallenden Taler
+export const BOSS_RUECKSTOSS = 300; // kleiner Hüpfer der Ente nach einem Treffer
+export const RAEUBER_FOLGE = Object.freeze(['derFlinke', 'derWerfer', 'derDicke']);
+export const RAEUBER_MASSE = Object.freeze({ // Hitbox je Räuber
+  derFlinke: Object.freeze({ breite: 30, hoehe: 44 }),
+  derWerfer: Object.freeze({ breite: 36, hoehe: 50 }),
+  derDicke: Object.freeze({ breite: 56, hoehe: 62 }),
+});
+export const FLINKE_TEMPO = 90;
+export const FLINKE_LAUFZEIT = 3; // so lange läuft er, dann kündigt er den Hüpfer an
+export const FLINKE_ANKUENDIGUNG = 1; // Hocke mit „!“
+export const FLINKE_HUEPFER_KRAFT = 380;
+export const FLINKE_HUEPFER_TEMPO = 200;
+export const WERFER_AUSHOLEN = 1;
+export const WERFER_WUERFE = 3; // Würfe, dann springt er herunter
+export const WERFER_STAMPFZEIT = 3; // so lange sammelt er unten Säcke ein und ist stampfbar
+export const WERFER_RUNTER_TEMPO = 80; // Seitwärtstempo beim Herunterspringen
+export const SACK_BREITE = 20;
+export const SACK_FLUGZEIT = 0.9; // Flugdauer eines Wurfs bis zum Ziel
+export const SACK_LIEGEZEIT = 2; // so lange bleibt ein Sack als Hindernis liegen
+export const DICKE_SCHARREN = 1.5;
+export const DICKE_STURMTEMPO = 330;
+export const DICKE_BENOMMEN = 2;

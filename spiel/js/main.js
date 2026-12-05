@@ -1,12 +1,12 @@
 // Start: verbindet Kern, Level, Eingabe und Renderer; Schleife mit festem 60-Hz-Takt.
 import { neuesSpiel, SCHRITT_DAUER } from './kern.js';
-import { KAPITEL } from './level.js';
-import { neuerAblauf, ablaufSchritt, FIGUREN_KARTEN, GADGET_KARTEN, GADGET_ANZEIGE, KEINE_MENUEEINGABE } from './ablauf.js';
-import { FIGUREN_WAHL, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG,
+import { KAPITEL, BOSS_ARENA } from './level.js';
+import { neuerAblauf, ablaufSchritt, imBoss, FIGUREN_KARTEN, GADGET_KARTEN, GADGET_ANZEIGE, KEINE_MENUEEINGABE } from './ablauf.js';
+import { FIGUREN_WAHL, RAEUBER_TREFFER, STOLPER_BIS_WUT, WUT_DAUER, WUT_WARNUNG, TRUPP_DAUER, TRUPP_WARNUNG,
   GADGET_WAHL, GADGET_DAUER, GADGET_WARNUNG, JETPACK_HINWEIS_DAUER } from './konfig.js';
 import { drawFigur } from './figuren.js';
 import { erstelleEingabe } from './eingabe.js';
-import { zeichne } from './renderer.js';
+import { zeichne, zeichneSieg } from './renderer.js';
 
 const leinwand = document.getElementById('leinwand');
 const ctx = leinwand.getContext('2d');
@@ -132,11 +132,29 @@ for (const id of GADGET_WAHL) {
   gadgetKartenEl.set(id, el);
 }
 
-// Figurenwahl und Kapitelende: DOM über dem Canvas, Texte nur per textContent.
+// Trefferanzeige der Räuberbande (nur im Bosskampf): je Räuber zwei Kästchen, und die Ansage mitten im Kampf.
+const raeuberAnzeige = document.getElementById('raeuber');
+const ansageAnzeige = document.getElementById('ansage');
+function zeigeRaeuber(treffer) {
+  raeuberAnzeige.hidden = treffer === null;
+  if (treffer === null) return;
+  const text = `Räuber ${treffer.map((t) => '■'.repeat(t) + '□'.repeat(Math.max(0, RAEUBER_TREFFER - t))).join('  ')}`;
+  if (raeuberAnzeige.textContent === text) return;
+  raeuberAnzeige.textContent = text;
+  raeuberAnzeige.setAttribute('aria-label', `Treffer an der Räuberbande: ${treffer.join(', ')} von je ${RAEUBER_TREFFER}`);
+}
+function zeigeAnsage(text) {
+  ansageAnzeige.hidden = text === null;
+  if (text !== null && ansageAnzeige.textContent !== text) ansageAnzeige.textContent = text;
+}
+
+// Figurenwahl und Siegbildschirm: DOM über dem Canvas, Texte nur per textContent.
 const menue = document.getElementById('menue');
 const menueTitel = document.getElementById('menue-titel');
 const karten = document.getElementById('karten');
 const losKnopf = document.getElementById('los');
+const startKnopf = document.getElementById('zumstart');
+const menueInfo = document.getElementById('menue-info');
 const kartenEl = new Map();
 for (const id of FIGUREN_WAHL) {
   const el = document.createElement('div');
@@ -159,6 +177,7 @@ for (const id of FIGUREN_WAHL) {
 function beiLosGeste() {}
 
 losKnopf.addEventListener('click', () => { beiLosGeste(); menueEingabe.bestaetigen = true; });
+startKnopf.addEventListener('click', () => { menueEingabe.zumStart = true; });
 window.addEventListener('keydown', (e) => {
   if (ablauf.bildschirm === 'level' || e.repeat) return; // Enter im Level ist RUF (eingabe.js)
   if (e.key === 'ArrowLeft') menueEingabe.auswahlLinks = true;
@@ -171,17 +190,21 @@ window.addEventListener('keydown', (e) => {
 let angezeigterBildschirm = null;
 function zeigeMenue() {
   const { bildschirm, levelNr } = ablauf;
+  const sieg = bildschirm === 'sieg';
+  if (sieg) menueInfo.textContent = `Taler gesamt: ${ablauf.taler}`;
   document.body.dataset.bildschirm = bildschirm;
   menue.hidden = bildschirm === 'level' || bildschirm === 'gadget';
   gadgetFenster.hidden = bildschirm !== 'gadget';
   for (const [id, el] of gadgetKartenEl) el.classList.toggle('gewaehlt', id === ablauf.gadgetAuswahl);
   if (bildschirm !== angezeigterBildschirm) {
     angezeigterBildschirm = bildschirm;
-    const ende = bildschirm === 'ende';
-    menueTitel.textContent = ende ? 'Geschafft! Das Kapitel ist zu Ende.' : `Level ${levelNr + 1} – Wähle deine Figur`;
-    karten.hidden = ende;
-    losKnopf.textContent = ende ? 'Nochmal' : 'LOS!';
-    if (!ende) vorschau = neuesSpiel(KAPITEL[levelNr]);
+    menueTitel.textContent = sieg ? 'Kapitel 1 geschafft!'
+      : imBoss(ablauf) ? 'Bosskampf – Wähle deine Figur' : `Level ${levelNr + 1} – Wähle deine Figur`;
+    karten.hidden = sieg;
+    menueInfo.hidden = !sieg;
+    startKnopf.hidden = !sieg;
+    losKnopf.textContent = sieg ? 'Bosskampf nochmal' : 'LOS!';
+    vorschau = neuesSpiel(imBoss(ablauf) ? BOSS_ARENA : KAPITEL[levelNr]);
   }
   for (const [id, el] of kartenEl) el.classList.toggle('gewaehlt', id === ablauf.auswahl);
 }
@@ -215,12 +238,15 @@ function bild(jetzt) {
   zeigeLeben(ablauf.leben);
   zeigeTaler(ablauf.taler);
   zeigeStolpern(ablauf.stolpern);
+  zeigeRaeuber(ablauf.raeuberTreffer);
+  zeigeAnsage(ablauf.ansage);
   const beide = ablauf.wutSekunden > 0 && ablauf.gadgetArt !== null;
   const nur = (quelle) => (beide ? wirktBei(ablauf.quellen, quelle) : '');
   zeigeWut(ablauf.wutSekunden, ablauf.spiel ? ablauf.spiel.wut * SCHRITT_DAUER / WUT_DAUER : 0, nur('wut'));
   zeigeGadget(ablauf.gadgetArt, ablauf.gadgetSekunden, ablauf.gadgetAnteil, nur('gadget'));
   zeigeTrupp(ablauf.truppSekunden, ablauf.spiel ? ablauf.spiel.trupp * SCHRITT_DAUER / TRUPP_DAUER : 0, ablauf.rufBereit);
-  zeichne(ctx, ablauf.spiel ?? vorschau, jetzt / 1000, ablauf.figur ?? ablauf.auswahl);
+  if (ablauf.bildschirm === 'sieg') zeichneSieg(ctx, vorschau, jetzt / 1000, ablauf.figur);
+  else zeichne(ctx, ablauf.spiel ?? vorschau, jetzt / 1000, ablauf.figur ?? ablauf.auswahl);
   requestAnimationFrame(bild);
 }
 requestAnimationFrame(bild);

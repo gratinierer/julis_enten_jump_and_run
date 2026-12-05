@@ -81,5 +81,17 @@ html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
 #los { position: fixed; min-width: 160px; min-height: 56px; font: bold 24px sans-serif; border: 0; border-radius: 28px;
   background: #ffbf1f; color: #222; cursor: pointer;
   right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+#zumstart { position: fixed; min-width: 160px; min-height: 56px; font: bold 24px sans-serif; border: 0; border-radius: 28px;
+  background: #fff; color: #222; cursor: pointer;
+  left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+#zumstart[hidden], #menue-info[hidden], #raeuber[hidden], #ansage[hidden] { display: none; }
+#menue-info { margin: 0; font-size: 24px; font-weight: bold; color: #ffbf1f; }
+body[data-bildschirm=sieg] #menue { background: rgba(20,40,70,.3); justify-content: flex-start; padding-top: 7vh; }
+#raeuber { position: fixed; z-index: 5; pointer-events: none; line-height: 1; left: 50%; transform: translateX(-50%);
+  top: calc(12px + env(safe-area-inset-top)); color: #fff; font-size: 20px; font-weight: bold; letter-spacing: 2px;
+  white-space: pre; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+#ansage { position: fixed; z-index: 5; pointer-events: none; left: 50%; transform: translateX(-50%);
+  top: calc(18% + env(safe-area-inset-top)); padding: 8px 20px; border-radius: 16px; background: rgba(0,0,0,.6);
+  color: #fff; font-size: 26px; font-weight: bold; white-space: nowrap; }
 body:not([data-bildschirm=level]) .knopf { display: none; }
 #karten[hidden] { display: none; }

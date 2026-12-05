@@ -54,3 +54,26 @@ export const TESTLEVEL_2 = {
 };
 
 export const KAPITEL = [TESTLEVEL, TESTLEVEL_2];
+
+// Bosskampf-Arena: ein Bildschirm, kein Scrollen, keine Abgründe. Die Wände sind die Bildränder
+// (die Figur ist auf 0..breite begrenzt). Plattformen: Mitte und zwei hohe Posten. Die beiden
+// Stolpersteine sind wiederholbar, damit der Hitzkopf die Wut gezielt auslösen kann. Die unteren
+// Ecken (Touch-Knöpfe) bleiben frei von Steinen.
+export const BOSS_ARENA = {
+  breite: 640,
+  hoehe: 360,
+  start: [40, 252],
+  boden: 300, // Oberkante des Bodens
+  feststoffe: [
+    [0, 300, 640, 60],
+    [270, 215, 100, 16], // Mitte
+    [40, 160, 120, 16], // hoher Posten links: hier steht der Werfer
+    [480, 160, 120, 16], // hoher Posten rechts: hier jubeln die wartenden Räuber
+  ],
+  stolpersteine: [[190, 286, 22, 14], [430, 286, 22, 14]],
+  wiederholbareSteine: true,
+  raeuberStart: 430, // Mitte, an der ein neuer Räuber auftaucht (im Laufbereich des Flinken)
+  flinkeStrecke: [170, 470], // so weit läuft der Flinke hin und her (die Ecken bleiben frei)
+  werferPosten: [100, 160], // Mitte und Oberkante des Postens des Werfers
+  wartePosten: [540, 160], // Mitte und Oberkante des Postens der Wartenden
+};

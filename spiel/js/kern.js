@@ -17,7 +17,7 @@ export const KEINE_EINGABE = Object.freeze({ links: false, rechts: false, spring
 const ueberlappt = (a, b) =>
   a.x < b.x + b.b && a.x + a.b > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-const inSchritten = (sekunden) => Math.round(sekunden / SCHRITT_DAUER);
+export const inSchritten = (sekunden) => Math.round(sekunden / SCHRITT_DAUER);
 // Restzeit in ganzen Sekunden für die Anzeige (aufgerundet).
 export const restSekunden = (schritte) => Math.max(0, Math.ceil(schritte * SCHRITT_DAUER - 1e-9));
 
@@ -88,7 +88,8 @@ export function neuesSpiel(level, uebernahme = { talerDauerhaft: 0, schwellen: 0
     art: g.art, x: g.x, y: g.y - RENNSCHNECKE.hoehe, b: RENNSCHNECKE.breite, h: RENNSCHNECKE.hoehe,
     links: g.links, rechts: g.rechts, richtung: 1, lebt: true,
   }));
-  const stolpersteine = (level.stolpersteine ?? []).map(([x, y, b, h]) => ({ x, y, b, h, gestolpert: false }));
+  // wiederholbareSteine (Arena): ein Stein lässt wieder stolpern, sobald die Figur ihn verlassen hat.
+  const stolpersteine = (level.stolpersteine ?? []).map(([x, y, b, h]) => ({ x, y, b, h, gestolpert: false, wiederholbar: level.wiederholbareSteine === true }));
   const neffen = level.neffen
     ? { x: level.neffen[0] - NEFFEN_BREITE / 2, y: level.neffen[1] - NEFFEN_HOEHE, b: NEFFEN_BREITE, h: NEFFEN_HOEHE, getroffen: false }
     : null;
@@ -234,6 +235,7 @@ export function schritt(zustand, eingabe) {
   let { stolpern, halt, wut } = zustand;
   halt = Math.max(0, halt - 1);
   const stolpersteine = zustand.stolpersteine.map((st) => {
+    if (st.wiederholbar && st.gestolpert && !ueberlappt(s, st)) return { ...st, gestolpert: false };
     if (zustand.figur !== 'hitzkopf' || wut > 0 || st.gestolpert || !s.amBoden || !ueberlappt(s, st)) return st;
     stolpern += 1; halt = inSchritten(STOLPER_HALT); ereignisse.push('stolpern');
     if (stolpern >= STOLPER_BIS_WUT) { wut = inSchritten(WUT_DAUER); ereignisse.push('wut'); }

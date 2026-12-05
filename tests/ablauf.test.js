@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEINE_EINGABE } from '../spiel/js/kern.js';
-import { neuerAblauf, ablaufSchritt, KEINE_MENUEEINGABE } from '../spiel/js/ablauf.js';
+import { neuerAblauf, ablaufSchritt, imBoss, KEINE_MENUEEINGABE } from '../spiel/js/ablauf.js';
 import { TESTLEVEL } from './testlevel.js';
 
 const menue = (teil) => ({ ...KEINE_MENUEEINGABE, ...teil });
@@ -58,10 +58,14 @@ test('Ziel führt zur Figurenwahl des nächsten Levels; Taler bleiben, letzte Fi
   assert.equal(a.leben, 3);
 });
 
-test('Nach dem letzten Level kommt das Kapitelende', () => {
+test('Nach dem letzten Level kommt die Figurenwahl für den Bosskampf', () => {
   let a = starte(neuerAblauf([LEVEL_A]));
   a = bisAusgang(a);
-  assert.equal(a.bildschirm, 'ende');
+  assert.equal(a.bildschirm, 'wahl');
+  assert.equal(a.levelNr, 1);
+  assert.equal(imBoss(a), true);
+  assert.equal(a.auswahl, 'reicherErpel');
+  assert.equal(a.taler, 2, 'Taler aus den Leveln bleiben');
 });
 
 test('Zwei Level hintereinander spielbar', () => {
@@ -101,14 +105,74 @@ test('Eine Schwelle zählt nur einmal, auch nach Verlust und erneutem Erreichen'
   assert.equal(a.spiel.leben, 3, 'kein zweites Extraleben für dieselbe Schwelle');
 });
 
-test('Am Kapitelende beginnt Bestätigen von vorn', () => {
-  let a = bisAusgang(starte(neuerAblauf([LEVEL_A])));
-  a = ablaufSchritt(a, KEINE_EINGABE, LOS);
-  assert.equal(a.bildschirm, 'wahl');
-  assert.equal(a.levelNr, 0);
-  assert.equal(a.taler, 0);
+// Bosskampf: nach dem einzigen Level folgt die Figurenwahl, dann der Kampf.
+const zumBoss = (wahl) => starte(bisAusgang(starte(neuerAblauf([LEVEL_A]))), wahl);
+const treffe = (a) => { // Ente fällt auf den Räuber; ein Schritt
+  const r = a.spiel.boss.raeuber;
+  const spieler = { ...a.spiel.spieler, x: r.x + r.b / 2 - 17, y: r.y - 49, vy: 300, amBoden: false };
+  return ablaufSchritt({ ...a, spiel: { ...a.spiel, schutz: 0, spieler } }, KEINE_EINGABE);
+};
+
+test('Bosskampf startet mit der gewählten Figur und der Talerzahl aus den Leveln', () => {
+  const a = zumBoss(menue({ karte: 'hitzkopf' }));
+  assert.equal(a.bildschirm, 'level');
+  assert.equal(imBoss(a), true);
+  assert.equal(a.figur, 'hitzkopf');
+  assert.ok(a.ereignisse.includes('bossStart'));
+  assert.equal(a.taler, 2);
+  assert.deepEqual(a.raeuberTreffer, [0, 0, 0]);
+  assert.equal(a.ansage, 'Die Räuberbande!');
+  assert.equal(a.leben, 3);
 });
 
+test('Im Level gibt es keine Trefferanzeige der Bande', () => {
+  const a = starte(neuerAblauf([LEVEL_A]));
+  assert.equal(a.raeuberTreffer, null);
+});
+
+test('Bosskampf: 0 Leben führen zur Figurenwahl, der Kampf beginnt von vorn, Boss-Taler verfallen', () => {
+  let a = zumBoss();
+  for (let i = 0; i < 130; i++) a = ablaufSchritt(a, KEINE_EINGABE); // Intro vorbei
+  a = treffe(a);
+  assert.deepEqual(a.raeuberTreffer, [1, 0, 0]);
+  const t = a.spiel.taler[0];
+  a = { ...a, spiel: { ...a.spiel, leben: 1, schutz: 0, spieler: { ...a.spiel.spieler, x: t.x, y: 252, vy: 0, amBoden: true } } };
+  a = ablaufSchritt(a, KEINE_EINGABE);
+  assert.ok(a.taler > 2, 'Boss-Taler eingesammelt');
+  const r = a.spiel.boss.raeuber;
+  a = { ...a, spiel: { ...a.spiel, boss: { ...a.spiel.boss, raeuber: { ...r, schutz: 0 } }, spieler: { ...a.spiel.spieler, x: r.x, y: r.y - 4 } } };
+  for (let i = 0; i < 5 && a.bildschirm === 'level'; i++) a = ablaufSchritt(a, KEINE_EINGABE);
+  assert.equal(a.bildschirm, 'wahl');
+  assert.equal(imBoss(a), true);
+  assert.equal(a.taler, 2, 'nur die Taler aus den Leveln');
+  const neu = starte(a);
+  assert.deepEqual(neu.raeuberTreffer, [0, 0, 0]);
+  assert.equal(neu.leben, 3);
+});
+
+test('Sieg: Siegbildschirm mit Talersumme; Bosskampf nochmal und Zum Start', () => {
+  let a = zumBoss();
+  const b = a.spiel.boss;
+  const dicker = { ...b.raeuber, art: 'derDicke', b: 56, h: 62, y: 238, x: 420, modus: 'benommen', rest: 200, schutz: 0 };
+  a = { ...a, spiel: { ...a.spiel, boss: { ...b, stufe: 'kampf', phase: 2, treffer: [2, 2, 1], besiegt: ['derFlinke', 'derWerfer'], raeuber: dicker } } };
+  a = treffe(a);
+  assert.deepEqual(a.raeuberTreffer, [2, 2, 2]);
+  assert.equal(a.ansage, 'Die Bande ist besiegt!');
+  for (let i = 0; i < 100 && a.bildschirm === 'level'; i++) a = ablaufSchritt(a, KEINE_EINGABE);
+  assert.equal(a.bildschirm, 'sieg');
+  assert.equal(a.spiel, null);
+  assert.ok(a.taler >= 2, 'Siegbildschirm zeigt die Talersumme');
+  const summe = a.taler;
+  const nochmal = ablaufSchritt(a, KEINE_EINGABE, LOS);
+  assert.equal(nochmal.bildschirm, 'wahl');
+  assert.equal(imBoss(nochmal), true);
+  assert.equal(nochmal.taler, 2, 'Bosskampf nochmal: Boss-Taler zählen nicht doppelt');
+  assert.ok(summe >= nochmal.taler);
+  const start = ablaufSchritt(a, KEINE_EINGABE, menue({ zumStart: true }));
+  assert.equal(start.bildschirm, 'wahl');
+  assert.equal(start.levelNr, 0);
+  assert.equal(start.taler, 0);
+});
 test('Stolperzähler in der Anzeige nur beim Hitzkopf', () => {
   const wahl = (karte) => ablaufSchritt(starte(neuerAblauf([TESTLEVEL]), menue({ karte })), KEINE_EINGABE);
   assert.equal(wahl('hitzkopf').stolpern, 0);
