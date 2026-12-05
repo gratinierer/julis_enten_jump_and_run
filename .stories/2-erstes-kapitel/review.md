@@ -13,8 +13,17 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 
 | Date | Kind | Reviewed | By | Findings | Notes |
 |---|---|---|---|---|---|
+| 2026-12-05T00:00 | review | 17c429946e3e | claude-haiku-5-5 (dispatched; story authored by claude-opus-5-5, orchestrated by claude-opus-5-5) | 8 new (2 advisory) | full: first pass; auto round 1; same vendor family, weaker independence (reviewer chosen by user); security skipped: header (SECURITY_RULES.md unfilled skeleton) and no Accepted ADR, rules axis ran nothing |
 
 ## Findings
 
 | # | Status | Axis | Affects | Description | Comments |
 |---|---|---|---|---|---|
+| R1 | open | consistency | spec.md, 01 | spec.md "Technik" chooses JavaScript modules "abweichend vom Spike" while the user's verdict in issues/done/01-spiel-technik.md `## Answer` names classic `<script>` tags, and no Frame impact/deviation records the change. | |
+| R2 | open | completeness | spec.md | "Alle Texte auf Deutsch" (story.md In, G7, spec user story 7) has no implementation decision and no acceptance criterion in any ticket 05–17. | |
+| R3 | open | completeness | 13, 10 | User story 77 (Hitzkopf stumbles on the two arena stones to trigger Wut) has no criterion in 13 and no rule in spec.md "Bosskampf"; 13 is not blocked by 10, which builds stumbling and Wut. | |
+| R4 | open | consistency | 11, 10 | 11's criterion "Trupp sammelt auch … im Wutmodus (mit 10 zusammen prüfen, sobald 10 da ist)" depends on 10, but 11 is `Blocked by: 08` only. | |
+| R5 | open | completeness | 05, spec.md | 05 and spec.md "Testing Decisions" rely on `scripts/check` running the Node tests silently, but scripts/check is an unfilled skeleton that prints "nothing was checked" and no ticket says to fill it in. | |
+| R6 | open | convention | spec.md | issue-tracker.md requires spec.md to cite story.md, issue `## Answer`s and artifacts; spec.md's sources line cites no artifact path. | |
+| R7 | advisory | consistency | spec.md, map.md, 02, 04 | Currency is "Münzen" in story.md, map.md, 02, 04 but "Taler" in spec.md and tickets 05–17, and spec.md Further Notes (04 frame impact) still says "Münzen"; no rename recorded. failed test: no failure named; the term is unambiguous in context. | |
+| R8 | advisory | convention | 01, 02, 03, 04 | The resolved uncertainty tickets in issues/done/ still carry `Label: ready-for-agent`, though issue-tracker.md says to delete the Label line when moving a completed issue to done/. failed test: the cited rule's scope (implementation closure) does not clearly cover wayfinder resolution. | |
