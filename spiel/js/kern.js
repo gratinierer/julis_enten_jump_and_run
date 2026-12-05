@@ -59,10 +59,10 @@ export function waehleGadget(zustand, art) {
 function talerSammler(zustand, spieler) {
   const sammler = zustand.wut > 0 ? [] : [(t) => ueberlappt(spieler, t)];
   if (zustand.trupp > 0) {
-    const radius = TRUPP_RADIUS_FIGUREN * ENTE.hoehe;
+    const umkreis = TRUPP_RADIUS_FIGUREN * ENTE.hoehe;
     const mx = spieler.x + spieler.b / 2;
     const my = spieler.y + spieler.h / 2;
-    sammler.push((t) => Math.hypot(t.x + t.b / 2 - mx, t.y + t.h / 2 - my) <= radius);
+    sammler.push((t) => Math.hypot(t.x + t.b / 2 - mx, t.y + t.h / 2 - my) <= umkreis);
   }
   return sammler;
 }
