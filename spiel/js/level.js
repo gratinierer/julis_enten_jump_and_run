@@ -2,7 +2,14 @@
 export const TESTLEVEL = {
   breite: 2400,
   hoehe: 360,
-  start: [40, 270],
+  start: [40, 252],
+  // Letzte sichere Stellen: nach einem Sturz geht es zur letzten davon, die die Ente erreicht hat.
+  sicherePunkte: [[1440, 252]],
+  // Rennschnecken laufen zwischen links und rechts (x) auf Höhe y (Unterkante).
+  gegner: [
+    { art: 'rennschnecke', x: 500, y: 300, links: 420, rechts: 680 },
+    { art: 'rennschnecke', x: 1600, y: 300, links: 1500, rechts: 1900 },
+  ],
   feststoffe: [
     [0, 300, 700, 60],
     [820, 300, 500, 60],

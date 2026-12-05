@@ -2,7 +2,9 @@
 export const TESTLEVEL = {
   breite: 1600,
   hoehe: 360,
-  start: [40, 270],
+  start: [40, 252],
+  sicherePunkte: [[800, 252]],
+  gegner: [],
   feststoffe: [
     [0, 300, 600, 60],
     [700, 300, 900, 60],

@@ -5,6 +5,7 @@
 import {
   SCHRITT_DAUER, ANSICHT, ENTE, SCHWERKRAFT, LAUFTEMPO, SPRUNGKRAFT, MAX_FALLTEMPO,
   KOJOTENZEIT, ABGRUND_TIEFE, KAMERA_VORSPRUNG, KAMERA_FOLGE,
+  START_LEBEN, SCHUTZZEIT, RENNSCHNECKE, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
 } from './konfig.js';
 
 export { SCHRITT_DAUER, ANSICHT };
@@ -15,15 +16,44 @@ const ueberlappt = (a, b) =>
 
 export function neuesSpiel(level) {
   const feststoffe = level.feststoffe.map(([x, y, b, h]) => ({ x, y, b, h }));
+  const gegner = (level.gegner ?? []).map((g) => ({
+    art: g.art, x: g.x, y: g.y - RENNSCHNECKE.hoehe, b: RENNSCHNECKE.breite, h: RENNSCHNECKE.hoehe,
+    links: g.links, rechts: g.rechts, richtung: 1, lebt: true,
+  }));
   return {
+    quelle: level,
     level: { breite: level.breite, hoehe: level.hoehe, start: level.start, feststoffe },
     ansicht: ANSICHT,
     spieler: {
       x: level.start[0], y: level.start[1], b: ENTE.breite, h: ENTE.hoehe,
       vx: 0, vy: 0, amBoden: false, blick: 1, luftzeit: 0, sprungGehalten: false,
     },
+    leben: START_LEBEN,
+    schutz: 0, // verbleibende Schutzzeit in Sekunden
+    sicher: level.start,
+    gegner,
+    ereignisse: [], // was in diesem Schritt geschah: 'abgrund', 'treffer', 'besiegt', 'neustart'
     kamera: { x: 0 },
   };
+}
+
+// Rennschnecken laufen zwischen ihren Grenzen hin und her.
+function bewegeGegner(gegner) {
+  return gegner.map((g) => {
+    if (!g.lebt) return g;
+    let { x, richtung } = g;
+    x += richtung * RENNSCHNECKE.tempo * SCHRITT_DAUER;
+    if (x <= g.links) { x = g.links; richtung = 1; }
+    if (x + g.b >= g.rechts) { x = g.rechts - g.b; richtung = -1; }
+    return { ...g, x, richtung };
+  });
+}
+
+// Letzte sichere Stelle: der letzte Punkt aus den Level-Daten, den die Ente erreicht hat.
+function sichereStelle(level, quelle, x) {
+  let ort = level.start;
+  for (const p of quelle.sicherePunkte ?? []) if (p[0] <= x) ort = p;
+  return ort;
 }
 
 export function schritt(zustand, eingabe) {
@@ -57,14 +87,34 @@ export function schritt(zustand, eingabe) {
     s.vy = 0;
   }
 
+  let leben = zustand.leben;
+  let schutz = Math.max(0, zustand.schutz - dt);
+  let sicher = zustand.sicher;
+  const ereignisse = [];
+  if (s.amBoden) sicher = sichereStelle(level, zustand.quelle, s.x);
+
   if (s.y > level.hoehe + ABGRUND_TIEFE) {
-    s.x = level.start[0]; s.y = level.start[1]; s.vx = 0; s.vy = 0; s.amBoden = false;
+    leben -= 1; ereignisse.push('abgrund');
+    s.x = sicher[0]; s.y = sicher[1]; s.vx = 0; s.vy = 0; s.amBoden = false;
   }
+
+  const gegner = bewegeGegner(zustand.gegner).map((g) => {
+    if (!g.lebt || !ueberlappt(s, g)) return g;
+    const vonOben = s.vy > 0 && s.y + s.h - s.vy * dt <= g.y + DRAUFSPRING_TOLERANZ;
+    if (vonOben) {
+      s.vy = -ABPRALL_KRAFT; s.amBoden = false; ereignisse.push('besiegt');
+      return { ...g, lebt: false };
+    }
+    if (schutz <= 0) { leben -= 1; schutz = SCHUTZZEIT; ereignisse.push('treffer'); }
+    return g;
+  });
+
+  if (leben <= 0) return { ...neuesSpiel(zustand.quelle), ereignisse: [...ereignisse, 'neustart'] };
 
   // Kamera: folgt mit Vorsprung, bleibt in den Levelgrenzen.
   const ziel = s.x - ansicht.breite * KAMERA_VORSPRUNG;
   const kameraX = zustand.kamera.x + (ziel - zustand.kamera.x) * KAMERA_FOLGE;
   const kamera = { x: Math.max(0, Math.min(level.breite - ansicht.breite, kameraX)) };
 
-  return { ...zustand, spieler: s, kamera };
+  return { ...zustand, spieler: s, kamera, leben, schutz, sicher, gegner, ereignisse };
 }

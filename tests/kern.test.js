@@ -66,7 +66,7 @@ test('Auf einer Plattform landen und oben stehen bleiben', () => {
 });
 
 test('Von unten gegen die Plattform springen stößt den Kopf an', () => {
-  let z = neuesSpiel({ ...TESTLEVEL, start: [330, 270] });
+  let z = neuesSpiel({ ...TESTLEVEL, start: [330, 252] });
   z = wiederhole(z, KEINE_EINGABE, 5);
   let tiefster = Infinity;
   z = schritt(z, { ...KEINE_EINGABE, springen: true });
@@ -88,7 +88,7 @@ test('Kamera folgt der Ente und bleibt in den Levelgrenzen', () => {
   let z = wiederhole(start, { ...KEINE_EINGABE, rechts: true }, 120);
   assert.ok(z.kamera.x > 0, 'Kamera ist mitgewandert');
   assert.ok(z.kamera.x <= TESTLEVEL.breite - z.ansicht.breite);
-  z = wiederhole(neuesSpiel({ ...TESTLEVEL, start: [1400, 270] }), { ...KEINE_EINGABE, rechts: true }, 300);
+  z = wiederhole(neuesSpiel({ ...TESTLEVEL, start: [1400, 252] }), { ...KEINE_EINGABE, rechts: true }, 300);
   assert.equal(z.kamera.x, TESTLEVEL.breite - z.ansicht.breite);
 });
 
@@ -102,7 +102,7 @@ test('Fällt die Ente in die Lücke, beginnt sie wieder am Start', () => {
   }
   assert.ok(zurueckgesetzt, 'ohne Sprung über die Lücke geht es zurück');
   assert.ok(z.spieler.x <= 40 + 4);
-  assert.equal(z.spieler.y, 270);
+  assert.equal(z.spieler.y, 252);
 });
 
 test('schritt verändert den alten Zustand nicht', () => {
@@ -110,4 +110,92 @@ test('schritt verändert den alten Zustand nicht', () => {
   const x = a.spieler.x;
   schritt(a, { ...KEINE_EINGABE, rechts: true });
   assert.equal(a.spieler.x, x);
+});
+
+// ---- Gefahren und Leben ----
+// Schnecke läuft auf dem Boden (Unterkante 300) zwischen x=400 und x=600.
+const MIT_SCHNECKE = {
+  ...TESTLEVEL,
+  gegner: [{ art: 'rennschnecke', x: 480, y: 300, links: 400, rechts: 600 }],
+};
+const bisEreignis = (z, eingabe, name, max = 600) => {
+  for (let i = 0; i < max; i++) {
+    z = schritt(z, eingabe);
+    if (z.ereignisse.includes(name)) return z;
+  }
+  throw new Error(`Ereignis ${name} blieb aus`);
+};
+
+test('Start mit 3 Leben und ohne Schutz', () => {
+  const z = neuesSpiel(TESTLEVEL);
+  assert.equal(z.leben, 3);
+  assert.equal(z.schutz, 0);
+});
+
+test('Sturz in den Abgrund kostet ein Leben und setzt an den Start zurück', () => {
+  const z = bisEreignis(neuesSpiel(TESTLEVEL), { ...KEINE_EINGABE, rechts: true }, 'abgrund');
+  assert.equal(z.leben, 2);
+  assert.equal(z.spieler.x, 40);
+  assert.equal(z.spieler.y, 252);
+});
+
+test('Nach einem Sturz geht es zur letzten sicheren Stelle aus den Level-Daten', () => {
+  const level = { ...TESTLEVEL, start: [40, 252], sicherePunkte: [[300, 252]] };
+  let z = wiederhole(neuesSpiel(level), { ...KEINE_EINGABE, rechts: true }, 60); // erreicht x > 300
+  z = bisEreignis(z, { ...KEINE_EINGABE, rechts: true }, 'abgrund');
+  assert.equal(z.spieler.x, 300);
+  assert.equal(z.leben, 2);
+});
+
+test('Seitliche Berührung der Schnecke kostet ein Leben und gibt 2 s Schutz', () => {
+  const z = bisEreignis(neuesSpiel(MIT_SCHNECKE), { ...KEINE_EINGABE, rechts: true }, 'treffer');
+  assert.equal(z.leben, 2);
+  assert.ok(Math.abs(z.schutz - 2) < 0.02);
+  assert.ok(z.gegner[0].lebt, 'die Schnecke lebt weiter');
+});
+
+test('In der Schutzzeit kostet eine weitere Berührung kein Leben, danach wieder', () => {
+  let z = bisEreignis(neuesSpiel(MIT_SCHNECKE), { ...KEINE_EINGABE, rechts: true }, 'treffer');
+  const nachTreffer = z.leben;
+  z = wiederhole(z, { ...KEINE_EINGABE, rechts: true }, 60); // 1 s weiter, mitten in der Schnecke
+  assert.equal(z.leben, nachTreffer);
+  assert.ok(z.schutz > 0);
+  z = wiederhole(z, KEINE_EINGABE, 90); // Schutz läuft ab
+  assert.equal(z.schutz, 0);
+});
+
+test('Nach Ablauf der Schutzzeit trifft die Schnecke wieder', () => {
+  let z = bisEreignis(neuesSpiel(MIT_SCHNECKE), { ...KEINE_EINGABE, rechts: true }, 'treffer');
+  z = wiederhole({ ...z, schutz: 0 }, { ...KEINE_EINGABE, rechts: true }, 1);
+  // Ente steht noch in der Schnecke: nächster Schritt mit Schutz 0 kostet wieder
+  assert.equal(z.leben, 1);
+});
+
+test('Draufspringen besiegt die Schnecke, die Ente prallt ab und verliert nichts', () => {
+  const level = { ...TESTLEVEL, gegner: [{ art: 'rennschnecke', x: 480, y: 300, links: 480, rechts: 520 }] };
+  let z = neuesSpiel({ ...level, start: [480, 150] }); // fällt von oben auf die Schnecke
+  z = bisEreignis(z, KEINE_EINGABE, 'besiegt');
+  assert.equal(z.gegner[0].lebt, false);
+  assert.equal(z.leben, 3);
+  assert.ok(z.spieler.vy < 0, 'Abprall nach oben');
+  assert.equal(z.schutz, 0);
+});
+
+test('Die Schnecke läuft hin und her zwischen ihren Grenzen', () => {
+  let z = neuesSpiel(MIT_SCHNECKE);
+  const xs = [];
+  for (let i = 0; i < 400; i++) { z = schritt({ ...z, spieler: { ...z.spieler, x: 20 } }, KEINE_EINGABE); xs.push(z.gegner[0].x); }
+  assert.ok(Math.min(...xs) >= 400 && Math.max(...xs) + 40 <= 600);
+  assert.ok(xs[100] !== xs[0], 'sie bewegt sich');
+  assert.ok(xs.some((x, i) => i > 0 && x < xs[i - 1]), 'sie dreht um');
+});
+
+test('Bei 0 Leben beginnt das Level neu mit 3 Leben', () => {
+  let z = neuesSpiel(MIT_SCHNECKE);
+  z = { ...z, leben: 1 };
+  z = bisEreignis(z, { ...KEINE_EINGABE, rechts: true }, 'neustart');
+  assert.equal(z.leben, 3);
+  assert.equal(z.spieler.x, 40);
+  assert.equal(z.schutz, 0);
+  assert.ok(z.gegner.every((g) => g.lebt));
 });

@@ -3,7 +3,7 @@
 // stil.js und figuren.js; hier steht nur, was wo hingezeichnet wird.
 import { STIL } from './stil.js';
 import { drawFigur } from './figuren.js';
-import { FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE } from './konfig.js';
+import { FIGUREN_GROESSE, PLATTFORM_MAX_HOEHE, SCHNECKEN_GROESSE, BLINK_PERIODE } from './konfig.js';
 
 const WOLKEN_PARALLAX = 0.2; // Wolken wandern langsamer als die Kamera
 
@@ -24,6 +24,17 @@ function zeichneKacheln(ctx, level, kameraX, ansicht) {
   }
 }
 
+function zeichneGegner(ctx, gegner, kameraX, ansicht, zeit) {
+  for (const g of gegner) {
+    if (!g.lebt || !sichtbar(g, kameraX, ansicht)) continue;
+    const zustand = { t: zeit, walk: true, face: g.richtung };
+    drawFigur(ctx, 'rennschnecke', g.x + g.b / 2, g.y + g.h, SCHNECKEN_GROESSE, zustand);
+  }
+}
+
+// Geschützt: die Ente blinkt (abwechselnd sichtbar und unsichtbar).
+const blinktAus = (schutz) => schutz > 0 && Math.floor(schutz / BLINK_PERIODE) % 2 === 1;
+
 function zeichneEnte(ctx, s, zeit) {
   const zustand = { t: zeit, walk: s.vx !== 0 && s.amBoden, face: s.blick, angry: false };
   drawFigur(ctx, 'reicherErpel', s.x + s.b / 2, s.y + s.h, FIGUREN_GROESSE, zustand);
@@ -36,6 +47,7 @@ export function zeichne(ctx, zustand, zeit = 0) {
   ctx.save();
   ctx.translate(-Math.round(kamera.x), 0);
   zeichneKacheln(ctx, level, kamera.x, ansicht);
-  zeichneEnte(ctx, zustand.spieler, zeit);
+  zeichneGegner(ctx, zustand.gegner, kamera.x, ansicht, zeit);
+  if (!blinktAus(zustand.schutz)) zeichneEnte(ctx, zustand.spieler, zeit);
   ctx.restore();
 }
