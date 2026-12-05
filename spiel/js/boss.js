@@ -4,7 +4,7 @@
 // Ablauf: Intro -> Kampf (Räuber 1) -> Pause -> Kampf (Räuber 2) -> Pause -> Kampf (Räuber 3) -> Pause -> Sieg.
 // Ausgang: 'verloren' (alle Leben weg) oder 'sieg'. Kein Zufall: alle Zeiten sind feste Konstanten.
 
-import { neuesSpiel, schritt, inSchritten, SCHRITT_DAUER } from './kern.js';
+import { neuesSpiel, schritt, inSchritten, ueberlappt, mitteX, SCHRITT_DAUER } from './kern.js';
 import {
   SCHWERKRAFT, TALER_RADIUS, SCHUTZZEIT, ABPRALL_KRAFT, DRAUFSPRING_TOLERANZ,
   BOSS_INTRO, BOSS_PAUSE, RAEUBER_TREFFER, RAEUBER_SCHUTZ, BOSS_TALER_PRO_TREFFER, BOSS_TALER_MAX,
@@ -15,8 +15,6 @@ import {
 } from './konfig.js';
 
 const dt = SCHRITT_DAUER;
-const ueberlappt = (a, b) => a.x < b.x + b.b && a.x + a.b > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const mitteX = (o) => o.x + o.b / 2;
 
 // Erster Modus je Räuber und was jeder Modus meldet (Ankündigungen für den Sound).
 const ERSTER_MODUS = { derFlinke: 'laufen', derWerfer: 'ausholen', derDicke: 'scharren' };

@@ -14,8 +14,10 @@ import {
 export { SCHRITT_DAUER, ANSICHT };
 export const KEINE_EINGABE = Object.freeze({ links: false, rechts: false, springen: false, ruf: false });
 
-const ueberlappt = (a, b) =>
+// Gemeinsame Hilfen (auch für boss.js): Rechtecke überlappen sich; waagrechte Mitte eines Rechtecks.
+export const ueberlappt = (a, b) =>
   a.x < b.x + b.b && a.x + a.b > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+export const mitteX = (o) => o.x + o.b / 2;
 
 export const inSchritten = (sekunden) => Math.round(sekunden / SCHRITT_DAUER);
 // Restzeit in ganzen Sekunden für die Anzeige (aufgerundet).
@@ -60,9 +62,9 @@ function talerSammler(zustand, spieler) {
   const sammler = zustand.wut > 0 ? [] : [(t) => ueberlappt(spieler, t)];
   if (zustand.trupp > 0) {
     const umkreis = TRUPP_RADIUS_FIGUREN * ENTE.hoehe;
-    const mx = spieler.x + spieler.b / 2;
+    const mx = mitteX(spieler);
     const my = spieler.y + spieler.h / 2;
-    sammler.push((t) => Math.hypot(t.x + t.b / 2 - mx, t.y + t.h / 2 - my) <= umkreis);
+    sammler.push((t) => Math.hypot(mitteX(t) - mx, t.y + t.h / 2 - my) <= umkreis);
   }
   return sammler;
 }
