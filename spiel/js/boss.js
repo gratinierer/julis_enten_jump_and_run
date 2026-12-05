@@ -113,68 +113,79 @@ function bewegeSack(arena, sack) {
 }
 
 // ---------- ein Schritt eines Räubers ----------
-// Liefert den neuen Räuber, Ereignisse, neue Säcke und ob der Werfer seine Säcke eingesammelt hat.
-function bewegeRaeuber(arena, r0, spieler) {
-  const ziel = mitteX(spieler);
-  let r = { ...r0, schutz: Math.max(0, r0.schutz - 1), rest: Math.max(0, r0.rest - 1) };
-  const fertig = r0.rest === 1; // Zeit des Modus ist gerade abgelaufen
-  const aus = { r, ereignisse: [], saecke: [], saeckeWeg: false };
-  const wechsle = (modus) => { const w = setzeModus(r, modus, ziel); aus.r = w.r; aus.ereignisse.push(...w.ereignisse); };
-  const boden = arena.boden - r.h;
+// Jeder Räuber hat eine eigene Schrittfunktion. Sie bekommt den Räuber r (schon kopiert, Zeiten
+// heruntergezählt) und k: fertig (Zeit des Modus gerade abgelaufen), ziel (Mitte der Ente),
+// spieler, boden (y des Räubers am Boden), ergebnis und wechsle(modus).
 
-  if (r.art === 'derFlinke') {
-    if (r.modus === 'laufen') {
-      const [links, rechts] = arena.flinkeStrecke;
-      r.x += r.richtung * FLINKE_TEMPO * dt;
-      if (r.x < links) { r.x = links; r.richtung = 1; }
-      if (r.x + r.b > rechts) { r.x = rechts - r.b; r.richtung = -1; }
-      aus.r = r;
-      if (fertig) wechsle('hocke');
-    } else if (r.modus === 'hocke') {
-      aus.r = r;
-      if (fertig) {
-        r.richtung = richtungZu(r, ziel, r.richtung); r.vx = r.richtung * FLINKE_HUEPFER_TEMPO; r.vy = -FLINKE_HUEPFER_KRAFT;
-        wechsle('huepfer');
-      }
-    } else if (r.modus === 'huepfer') {
-      r.vy += SCHWERKRAFT * dt;
-      r.x = Math.max(0, Math.min(arena.breite - r.b, r.x + r.vx * dt));
-      r.y += r.vy * dt;
-      if (r.y >= boden) { r.y = boden; r.vx = 0; r.vy = 0; wechsle('laufen'); } else aus.r = r;
+// Der Flinke: läuft hin und her, hockt sich hin (Ankündigung) und hüpft zur Ente.
+function schrittFlinker(arena, r, k) {
+  if (r.modus === 'laufen') {
+    const [links, rechts] = arena.flinkeStrecke;
+    r.x += r.richtung * FLINKE_TEMPO * dt;
+    if (r.x < links) { r.x = links; r.richtung = 1; }
+    if (r.x + r.b > rechts) { r.x = rechts - r.b; r.richtung = -1; }
+    if (k.fertig) k.wechsle('hocke');
+  } else if (r.modus === 'hocke') {
+    if (k.fertig) {
+      r.richtung = richtungZu(r, k.ziel, r.richtung); r.vx = r.richtung * FLINKE_HUEPFER_TEMPO; r.vy = -FLINKE_HUEPFER_KRAFT;
+      k.wechsle('huepfer');
     }
-  } else if (r.art === 'derWerfer') {
-    if (r.modus === 'ausholen') {
-      aus.r = r;
-      if (fertig) {
-        aus.saecke.push(wirfSack(r, spieler)); aus.ereignisse.push('wurf');
-        r.wuerfe += 1;
-        if (r.wuerfe >= WERFER_WUERFE) { r.vy = 0; r.richtung = richtungZu(r, arena.breite / 2, 1); wechsle('runter'); }
-        else wechsle('ausholen');
-      }
-    } else if (r.modus === 'runter') {
-      r.vy += SCHWERKRAFT * dt;
-      r.x += r.richtung * WERFER_RUNTER_TEMPO * dt;
-      r.y += r.vy * dt;
-      if (r.y >= boden) { r.y = boden; r.vy = 0; aus.saeckeWeg = true; wechsle('einsammeln'); } else aus.r = r;
-    } else if (r.modus === 'einsammeln') {
-      aus.r = r;
-      if (fertig) {
-        r.x = arena.werferPosten[0] - r.b / 2; r.y = arena.werferPosten[1] - r.h; r.wuerfe = 0;
-        wechsle('ausholen');
-      }
+  } else if (r.modus === 'huepfer') {
+    r.vy += SCHWERKRAFT * dt;
+    r.x = Math.max(0, Math.min(arena.breite - r.b, r.x + r.vx * dt));
+    r.y += r.vy * dt;
+    if (r.y >= k.boden) { r.y = k.boden; r.vx = 0; r.vy = 0; k.wechsle('laufen'); }
+  }
+}
+
+// Der Werfer: holt aus und wirft Säcke, springt dann herunter und sammelt sie ein.
+function schrittWerfer(arena, r, k) {
+  if (r.modus === 'ausholen') {
+    if (k.fertig) {
+      k.ergebnis.saecke.push(wirfSack(r, k.spieler)); k.ergebnis.ereignisse.push('wurf');
+      r.wuerfe += 1;
+      if (r.wuerfe >= WERFER_WUERFE) { r.vy = 0; r.richtung = richtungZu(r, arena.breite / 2, 1); k.wechsle('runter'); }
+      else k.wechsle('ausholen');
     }
-  } else if (r.modus === 'scharren') { // der Dicke
-    aus.r = r;
-    if (fertig) wechsle('sturm');
+  } else if (r.modus === 'runter') {
+    r.vy += SCHWERKRAFT * dt;
+    r.x += r.richtung * WERFER_RUNTER_TEMPO * dt;
+    r.y += r.vy * dt;
+    if (r.y >= k.boden) { r.y = k.boden; r.vy = 0; k.ergebnis.saeckeWeg = true; k.wechsle('einsammeln'); }
+  } else if (r.modus === 'einsammeln') {
+    if (k.fertig) {
+      r.x = arena.werferPosten[0] - r.b / 2; r.y = arena.werferPosten[1] - r.h; r.wuerfe = 0;
+      k.wechsle('ausholen');
+    }
+  }
+}
+
+// Der Dicke: scharrt (Ankündigung), stürmt bis zur Wand und ist dann benommen.
+function schrittDicker(arena, r, k) {
+  if (r.modus === 'scharren') {
+    if (k.fertig) k.wechsle('sturm');
   } else if (r.modus === 'sturm') {
     r.x += r.richtung * DICKE_STURMTEMPO * dt;
-    const wand = r.x <= 0 || r.x + r.b >= arena.breite;
-    if (wand) { r.x = Math.max(0, Math.min(arena.breite - r.b, r.x)); aus.ereignisse.push('wandprall'); wechsle('benommen'); } else aus.r = r;
+    if (r.x <= 0 || r.x + r.b >= arena.breite) {
+      r.x = Math.max(0, Math.min(arena.breite - r.b, r.x)); k.ergebnis.ereignisse.push('wandprall'); k.wechsle('benommen');
+    }
   } else if (r.modus === 'benommen') {
-    aus.r = r;
-    if (fertig) wechsle('scharren');
+    if (k.fertig) k.wechsle('scharren');
   }
-  return aus;
+}
+
+const RAEUBER_SCHRITT = { derFlinke: schrittFlinker, derWerfer: schrittWerfer, derDicke: schrittDicker };
+
+// Liefert den neuen Räuber, Ereignisse, neue Säcke und ob der Werfer seine Säcke eingesammelt hat.
+function bewegeRaeuber(arena, r0, spieler) {
+  const r = { ...r0, schutz: Math.max(0, r0.schutz - 1), rest: Math.max(0, r0.rest - 1) };
+  const ergebnis = { r, ereignisse: [], saecke: [], saeckeWeg: false };
+  const ziel = mitteX(spieler);
+  // Ein Moduswechsel ersetzt den Räuber im Ergebnis (mit allem, was bis dahin an r geändert wurde).
+  const wechsle = (modus) => { const w = setzeModus(r, modus, ziel); ergebnis.r = w.r; ergebnis.ereignisse.push(...w.ereignisse); };
+  const k = { fertig: r0.rest === 1, ziel, spieler, boden: arena.boden - r.h, ergebnis, wechsle };
+  RAEUBER_SCHRITT[r.art](arena, r, k);
+  return ergebnis;
 }
 
 // ---------- Taler aus dem Beutesack ----------
