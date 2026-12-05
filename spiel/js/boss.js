@@ -44,12 +44,17 @@ function setzeModus(r, modus, ziel) {
   return { r: neu, ereignisse: MODUS_EREIGNIS[modus] ? [MODUS_EREIGNIS[modus]] : [] };
 }
 
+// Stellt den Werfer auf seinen Posten (Füße auf dem Posten-Punkt).
+function aufPosten(arena, r) {
+  r.x = arena.werferPosten[0] - r.b / 2; r.y = arena.werferPosten[1] - r.h;
+}
+
 // Ausgangsstellung eines Räubers (Flinker und Dicker am Boden, Werfer auf seinem Posten).
 function aufstellen(arena, art, ziel) {
   const m = RAEUBER_MASSE[art];
   const r = { art, b: m.breite, h: m.hoehe, x: 0, y: arena.boden - m.hoehe, vx: 0, vy: 0,
     richtung: -1, modus: 'wartet', rest: 0, wuerfe: 0, schutz: 0 };
-  if (art === 'derWerfer') { r.x = arena.werferPosten[0] - r.b / 2; r.y = arena.werferPosten[1] - r.h; r.richtung = 1; }
+  if (art === 'derWerfer') { aufPosten(arena, r); r.richtung = 1; }
   else r.x = arena.raeuberStart - r.b / 2;
   return setzeModus(r, ERSTER_MODUS[art], ziel);
 }
@@ -57,9 +62,7 @@ function aufstellen(arena, art, ziel) {
 // Nach einem Treffer beginnt der Räuber sein Muster neu (blinkend, harmlos).
 function nachTreffer(arena, r, ziel) {
   const neu = { ...r, schutz: inSchritten(RAEUBER_SCHUTZ), vx: 0, vy: 0, wuerfe: 0, y: arena.boden - r.h };
-  if (r.art === 'derWerfer') {
-    neu.x = arena.werferPosten[0] - r.b / 2; neu.y = arena.werferPosten[1] - r.h;
-  }
+  if (r.art === 'derWerfer') aufPosten(arena, neu);
   return setzeModus(neu, ERSTER_MODUS[r.art], ziel).r;
 }
 
@@ -152,7 +155,7 @@ function schrittWerfer(arena, r, k) {
     if (r.y >= k.boden) { r.y = k.boden; r.vy = 0; k.ergebnis.saeckeWeg = true; k.wechsle('einsammeln'); }
   } else if (r.modus === 'einsammeln') {
     if (k.fertig) {
-      r.x = arena.werferPosten[0] - r.b / 2; r.y = arena.werferPosten[1] - r.h; r.wuerfe = 0;
+      aufPosten(arena, r); r.wuerfe = 0;
       k.wechsle('ausholen');
     }
   }
