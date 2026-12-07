@@ -1,4 +1,3 @@
-Label: ready-for-human
 Blocked by: 14, 15, 16
 
 # 17: Abnahme auf echten Handys
@@ -17,3 +16,7 @@ Julian und du spielen das Kapitel auf einem echten iPhone und einem Android-Hand
 - [ ] Ladezeit im Mobilfunknetz akzeptabel
 - [ ] Alle Texte im Spiel sind deutsch
 - [ ] Kapitel von Level 1 bis „Kapitel 1 geschafft!“ mit beiden Figuren durchgespielt; Auffälligkeiten als neue Tickets erfasst
+
+## Comments
+
+Auf echten Handys abgenommen (Owner, 2026-12-07).
