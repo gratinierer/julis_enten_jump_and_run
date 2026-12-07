@@ -87,9 +87,12 @@ Orten. Danach startet Julian seine nächste Idee mit
   SICHERHEITS_REGELN Regel 7 (sparsamer Workflow) unberührt.
 - **README.** Verweise auf den Prüfbefehl werden nachgezogen; Hinweise auf
   den alten Story-Ablauf, falls vorhanden, zeigen auf die Werkstatt.
-- **`.gitignore`.** Bleibt; nur Zeilen aus dem Basisblock von
-  `gitignore-bloecke.md`, die fehlen, werden angehängt. Nichts wird
-  entfernt.
+- **`.gitignore`.** Bleibt. Der alte Basisblock von `setup-project` ist der
+  Vorgänger des Werkstatt-Basisblocks: Seine Kopfzeile `### setup-project ###`
+  und der Kommentar darunter (er nennt die alten Skills) werden durch Kopfzeile
+  und Kommentar des Basisblocks aus `gitignore-bloecke.md` ersetzt. Sonst
+  werden nur fehlende Zeilen des Basisblocks angehängt, nichts entfernt und
+  kein zweiter Basisblock angelegt.
 - **Archiv der ersten Story.** Ticket 17 der Story 2 wird mit einer Zeile
   „Auf echten Handys abgenommen (Owner, 2026-12-07).“ geschlossen (nach
   `issues/done/`, `Label:`-Zeile entfernt, wie der alte Tracker es
