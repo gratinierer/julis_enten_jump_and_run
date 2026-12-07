@@ -1,0 +1,3 @@
+interface:
+  display_name: "Nachbohren"
+  short_description: "Stellt eine Frage nach der anderen, jede mit Vorschlag"

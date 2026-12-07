@@ -1,0 +1,3 @@
+interface:
+  display_name: "Vorhaben starten"
+  short_description: "Macht aus einer Idee ein Vorhaben mit eigener Nummer"

@@ -1,0 +1,5 @@
+interface:
+  display_name: "In Aufgaben teilen"
+  short_description: "Teilt einen Bauplan in Aufgaben, die nacheinander gebaut werden"
+policy:
+  allow_implicit_invocation: false

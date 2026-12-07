@@ -1,0 +1,3 @@
+interface:
+  display_name: "Probestück bauen"
+  short_description: "Baut ein Probestück zum Wegwerfen, das eine Frage zum Entwurf beantwortet"

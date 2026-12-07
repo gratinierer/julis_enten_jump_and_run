@@ -1,0 +1,5 @@
+interface:
+  display_name: "Werkstatt einrichten"
+  short_description: "Richtet ein Repo als Werkstatt für Vorhaben ein, ganz ohne Konto"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Bauplan schreiben"
+  short_description: "Macht aus Idee und Antworten einen Bauplan"
+policy:
+  allow_implicit_invocation: false

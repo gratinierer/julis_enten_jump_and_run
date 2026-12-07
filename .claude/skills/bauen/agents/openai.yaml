@@ -1,0 +1,5 @@
+interface:
+  display_name: "Bauen"
+  short_description: "Baut ein Vorhaben Aufgabe für Aufgabe nach dem Bauplan"
+policy:
+  allow_implicit_invocation: false

@@ -1,7 +1,0 @@
-### setup-project ###
-# Agent scratch space: check logs and exploration notes of /review-code and /implement-story
-.scratch/
-.env
-.env.*
-.DS_Store
-*.log
