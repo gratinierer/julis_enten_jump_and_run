@@ -15,6 +15,7 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 |---|---|---|---|---|---|
 | 2026-12-07T12:00 | review | 30c3ce8b72 | claude-sonnet-5-5 (dispatched; story authored by claude-opus-5-5, orchestrator claude-opus-5-5) | 6 new (3 advisory) | full: first review; auto round 1; same-family reviewer, weaker independence |
 | 2026-12-07T12:20 | walkthrough | — | claude-opus-5-5 | 0 new, 2 resolved, 1 still open | auto walkthrough, not a review pass |
+| 2026-12-07T12:35 | review | eea2632c42 | claude-sonnet-5-5 (dispatched; story authored by claude-opus-5-5, orchestrator claude-opus-5-5) | 1 new (1 advisory), 0 resolved, 1 still open | delta: R1, R2 closures audited and hold; auto round 2; same-family reviewer, weaker independence |
 
 ## Findings
 
@@ -26,3 +27,4 @@ Conventions: `docs/agents/issue-tracker.md`, section "Review file".
 | R4 | advisory | convention | 05 | Ticket 05 AC 1 requires only 01–04 in `done/`, so the archived story keeps 05 open in `issues/`. failed test: archive tidiness only; nothing reads that folder. | |
 | R5 | advisory | consistency | spec.md, 01 | Spec says `scripts/pruefen` messages become German; ticket 01's ACs don't check it. failed test: nothing depends on the message text. | |
 | R6 | advisory | convention | 02 | Ticket 17 is closed with unchecked acceptance boxes. failed test: owner explicitly decided it is done (G1). | |
+| R7 | advisory | consistency | story.md | `story.md` Frame In still says `.gitignore`: „nur fehlende Zeilen des Basisblocks ergänzen“, behind the amended spec/ticket 03 header replacement. failed test: spec and ticket 03 state it explicitly and carry the AC. | |
