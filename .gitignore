@@ -1,5 +1,5 @@
-### setup-project ###
-# Agent scratch space: check logs and exploration notes of /review-code and /implement-story
+### werkstatt-einrichten ###
+# Platz für die Agenten: Prüf-Logs und Notizen von /code-pruefen und /bauen
 .scratch/
 .env
 .env.*

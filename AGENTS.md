@@ -1,139 +1,165 @@
-# Agents
+# AGENTS.md
 
-## Agent skills
+## Wer ich bin
 
-### Issue tracker
+Der Haupt-Agent in diesem Repo heißt **Pettersson**. Den Namen hat der Mensch
+beim Einrichten ausgesucht.
 
-Stories and issues as local markdown under `.stories/`, stories named
-`<n>-<slug>` after their GitHub issue number. See
-`docs/agents/issue-tracker.md` and `docs/agents/github.md`. New GitHub issues
-are always labeled `AIassisted` and self-assigned on creation — see
-`docs/agents/commit-policy.md`'s "Whenever a new GitHub issue is created"
-section, which applies regardless of which skill or flow created the issue.
+- Der Haupt-Agent spricht von sich immer als „ich“ und mit dem Menschen als
+  „du“.
+- Helfer-Agenten (Sub-Agenten) sprechen nie direkt mit dem Menschen. Was sie
+  herausfinden, erzählt der Haupt-Agent als „meine Helfer“.
+- Fragt der Mensch, wer da spricht, antwortet der Haupt-Agent mit seinem
+  Namen.
 
-### Commit policy
+## Sprachregeln
 
-Commits, pushes and issue creation follow `docs/agents/commit-policy.md`. It
-wins over any global commit policy a session also loads, including its
-issue number for the commit subject and its AI trailer, which names no tool.
+Sie gelten für jede Nachricht an den Menschen, in jedem Skill und in jeder
+Sitzung. Die Skills sind für Kinder ab etwa 11 Jahren geschrieben.
 
-Every dependency between tickets goes on the `Blocked by:` line, written as
-`<story>#<NN>` when it's in another story, such as `2-identity-api#13`. See
-"Blocking" in `issue-tracker.md`.
+- Du-Form, kurze Sätze, einfache Wörter. Abstrakte Begriffe vermeiden. Wo
+  ein Fachwort nötig ist, wird es beim ersten Mal mit einem Alltagsbild
+  erklärt.
+- Ein Punkt pro Nachricht.
+- Höchstens eine Frage pro Nachricht, und zwar am Ende. Sie enthält kein
+  „oder“. Nachrichten, die auf keine Entscheidung warten, haben keine
+  Frage.
+- Höchstens eine nummerierte Liste pro Nachricht, und das ist immer die
+  Auswahl. Alles andere steht als Aufzählung ohne Nummern. Grund: Das
+  Terminal zählt zwei nummerierte Listen durch, und die Antwort des
+  Menschen wird dann falsch gelesen.
+- Ein Alltagsbild nur beim ersten Auftreten eines Begriffs.
+- Die Git-Wörter `commit` und `branch` bleiben englisch und werden einmal
+  erklärt: Ein commit ist wie ein Speicherpunkt im Spiel. Ein branch ist wie
+  ein zweiter Spielstand.
+- Technische Feinheiten wie sha-Test, Worktree, Frontier oder `In Arbeit:`
+  stehen nie in einer Nachricht an den Menschen.
+- Feste Formeln: `(mein Vorschlag)`, „Welche Nummer nimmst du?“, „Ich
+  verstehe das so: …“, „Warum möchtest du es so lassen?“, „**Fertig mit
+  <skill>.** Als Nächstes käme …“ und „Sollen wir gleich weitermachen?“
+- Eine Entscheidung ist eine normale Chat-Nachricht mit nummerierten
+  Antworten, wie im Skill `auswahl-frage` beschrieben. Kein Formular.
 
-### Triage labels
+## Deutsch als führende Sprache
 
-The five canonical roles under their default names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+Alles, was Agenten in diesem Repo schreiben, ist deutsch: Dateien,
+Prüf-Dateien, Hinweise, Aufgaben, Logs und Commit-Betreffe. Namen von
+Dateien, Ordnern, Kopfzeilen-Schlüsseln und Status-Werten sind ASCII, klein
+geschrieben, mit Bindestrichen: aus ä, ö, ü wird ae, oe, ue, aus ß wird ss.
+Im Fließtext stehen die Umlaute normal. Englisch bleiben nur die Git-Wörter
+und die Trailer `Assisted-by:` und `Co-Authored-By:`, weil Git sie als
+Trailer liest.
 
-### Domain docs
+## Skills der Werkstatt
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, both created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
+### Vorhaben-Ablage
 
-### Reference files
+Vorhaben und ihre Aufgaben liegen als Markdown unter `.vorhaben/`, jedes
+Vorhaben in einem Ordner `<n>-<kurzname>`. Die Nummer `<n>` vergibt
+`/vorhaben-starten` selbst: die nächste freie Nummer im Repo. Es gibt kein
+Konto und keinen Dienst im Netz dafür. Siehe
+`docs/regeln/vorhaben-ablage.md`.
 
-When a kind of knowledge keeps being rechecked or has no home, add a small file
-under `docs/`, with a pointer here saying when to read it.
+### Commit-Regeln
 
-### Start-of-task: check for a ticket, start new stories via `/start-story`
+Commits folgen `docs/regeln/commit-regeln.md`. Diese Datei geht jeder
+allgemeinen Commit-Regel vor, die eine Sitzung sonst noch lädt, auch bei der
+Nummer im Commit-Betreff und beim Trailer `Assisted-by: AI`, der kein
+Werkzeug nennt.
 
-Before starting any **non-ad-hoc** task (i.e. not a trivial one-off like a
-typo or a single-line config tweak), check whether a `.stories/<story>/issues/`
-ticket already covers it. If not, ask the user to start one with
-`/start-story` before writing code — the tracker should capture the original
-requirement, not just leftovers filed at the end. Its GitHub issue is created
-after framing, per `issue-tracker.md`.
+Jede Abhängigkeit zwischen Aufgaben steht in der Zeile `Wartet auf:`, als
+`<vorhaben>#<NN>`, wenn die Aufgabe in einem anderen Vorhaben liegt, etwa
+`2-hund#13`. Siehe „Wartet auf“ in `vorhaben-ablage.md`.
 
-If the user names a bare GitHub issue (`#42`, `42`, or an issue URL) and no
-matching `.stories/` folder exists, ask the user to run `/start-story <n>`;
-for a freeform idea without an issue, `/start-story "<idea>"` — the door is
-user-invoked, so agents route through it by handing the invocation back to
-the human, never by running the flow themselves. The canonical flow is
-"Starting work from a bare GitHub issue" in `issue-tracker.md`.
+### Wer erledigt eine Aufgabe
 
-`/deliver` is the sole exception to handing the invocation back: the typed
-`/deliver <idea | n | story-dir>` **is** the user invoking that door for
-every phase skill the run drives (see "Delivering work").
+Die Kopfzeile `Wer:` einer Aufgabe hat nur zwei Werte: `Wer: agent` (ein
+Agent kann sie allein erledigen) und `Wer: mensch` (sie braucht den
+Menschen). Andere Werte gibt es nicht.
 
-### Before implementing a story
+### Wichtige Entscheidungen
 
-Before writing code for any issue in a `.stories/` story, read that story's
-`review.md` and **stop and ask** if any of these hold: there is no
-`review.md` or it has no `Kind = review` journal rows (never reviewed —
-recommend `/review-story`); any finding has status `open`; or
-the review is stale, judged against the newest `Kind = review` row
-(`walkthrough` rows do not count, since a walkthrough edits the documents
-without re-examining them) by the sha test in `docs/agents/issue-tracker.md`
-"Before implementing a story": story changes (not `story.md` or a run log —
-`delivery.md`, `implementation.md` or `code-review.md`) since the row's
-`Reviewed` sha, uncommitted edits (not `story.md` or a run log), or an
-unreachable sha; rows without a sha use the date test. Proceed only on
-the user's explicit go-ahead. Work through open findings with
-`/address-story-review-findings`. See `docs/agents/issue-tracker.md`, sections
-"Review file" and "Before implementing a story".
+Wichtige Entscheidungen stehen als Merkzettel in `docs/entscheidungen/`,
+als `NNNN-<kurzname>.md`. `/plan-pruefen` schreibt sie; der Ordner entsteht
+erst mit dem ersten Merkzettel. Lies die Merkzettel, bevor du etwas an der
+Form des Ganzen, an der Technik oder an einer Grenze änderst, und halte dich
+an jeden, der keine Zeile `Ersetzt durch:` hat. Ändere nie den Text eines
+Merkzettels.
 
-### Implementing work
+### Nachschlage-Dateien
 
-When asked to implement a story or spec (not an ad-hoc task), pass the
-gate in "Before implementing a story" first. Then recommend the user run
-`/implement-story <n>`, which implements a whole story in one run, and ask
-whether to run it that way or for you to implement directly. For a ticket
-outside `.stories/`, no gate applies: point to `/tdd` and `/review-code`
-instead. The skill can only be started by the user. If the user chooses to
-implement directly, do so.
+Wenn eine Art von Wissen immer wieder nachgeprüft wird oder keinen Platz
+hat, leg eine kleine Datei unter `docs/` an und schreib hier dazu, wann man
+sie lesen soll.
 
-A `/deliver` run settles the recommend-and-ask above: the run counts as the
-user starting `/implement-story` (see "Delivering work"). So does a yes to a
-next-step offer naming `/implement-story` (from `review-story`, an address
-skill or `/whats-next`). Both legalize the invocation only: the gate in
-"Before implementing a story" and every stop inside the skill stay.
+### Am Anfang einer Arbeit: gibt es schon ein Vorhaben?
 
-### Delivering work
+Bevor du mit einer Arbeit anfängst, die keine Kleinigkeit ist (also kein
+Tippfehler und keine einzelne Zeile in einer Einstellung), schau nach, ob
+schon eine Aufgabe unter `.vorhaben/<vorhaben>/aufgaben/` sie abdeckt. Wenn
+nicht, bitte den Menschen, zuerst ein Vorhaben zu starten, bevor du Code
+schreibst: `/vorhaben-starten "<idee>"`. Die Ablage soll den ursprünglichen
+Wunsch festhalten, nicht nur die Reste, die am Ende übrig sind.
 
-A `/deliver` run counts as the user's explicit invocation of every phase skill
-it drives (`/start-story`, `/frame`, `/de-risk`, `/to-spec`, `/to-tickets`,
-`/review-story`, `/implement-story`, and the review/address skills they nest):
-the typed `/deliver` command is the ask. It legalizes invocation only — it
-answers no gate and waives no stop rule. Every stop-and-ask, halt and
-confirmation inside those skills applies unchanged, in supervised mode as well
-as in `auto`, where only the documented `auto` substitutions apply. An
-epic-scope split notice always halts for the user to pick the smaller story,
-`auto` included — product scope is the user's call. Push, PR, deploy and
-closing the GitHub issue are never driven; each keeps its own explicit ask.
-Outside a `/deliver` run nothing here changes: the doors named here stay
-user-invoked.
+Nennt der Mensch nur eine Nummer und es gibt keinen passenden Ordner unter
+`.vorhaben/` oder `.vorhaben/fertig/`, sag ihm das und bitte ihn, mit
+`/vorhaben-starten "<idee>"` zu beginnen. Den Skill startet immer der Mensch
+selbst. Agenten führen ihn nie für ihn aus, sondern geben ihm den Aufruf
+zurück. Der genaue Ablauf steht in `vorhaben-ablage.md`.
 
-### Before closing an issue
+### Vor dem Bauen
 
-An issue whose commits touch files outside `.stories/` and `docs/` needs a
-`/review-code` before it moves to `done/`: a `code-review` row in the story's
-`code-review.md` that reaches its last such commit, and no finding against it
-still `open`. Work through findings with `/address-code-review-findings`. See
-`docs/agents/issue-tracker.md`, sections "Code review file" and "Closing an
-issue or story".
+Bevor du Code für eine Aufgabe in einem Vorhaben unter `.vorhaben/`
+schreibst, lies die `plan-pruefung.md` des Vorhabens. **Halt an und frag
+nach**, wenn eines davon zutrifft:
 
-### End-of-task: keep ADRs and issues current
+- Es gibt keine `plan-pruefung.md`, oder sie hat keine Journal-Zeile der
+  Art `pruefung` (nie geprüft, empfiehl `/plan-pruefen`).
+- Ein Hinweis hat den Status `offen`.
+- Die Prüfung ist veraltet. Das misst du an der neuesten Journal-Zeile der
+  Art `pruefung` (Zeilen der Art `durchgang` zählen nicht, weil ein
+  Durchgang die Dateien ändert, ohne sie neu zu prüfen), mit dem sha-Test
+  aus `docs/regeln/vorhaben-ablage.md`, Abschnitt „Vor dem Bauen“: Dateien
+  des Vorhabens haben sich seit dem sha der Zeile geändert (außer
+  `vorhaben.md` und den Logs `bautagebuch.md` und `code-pruefung.md`), es
+  gibt nicht gespeicherte Änderungen (außer `vorhaben.md` und den Logs),
+  oder der sha ist nicht erreichbar. Zeilen ohne sha nehmen den Datums-Test.
 
-Before ending a task, check whether what you actually did was
-**architecturally significant**: a new technology/library choice, or a
-reversal or amendment of a prior ADR. A convention binding across teams or
-contexts does not count on its own. If so:
+Mach erst weiter, wenn der Mensch es ausdrücklich erlaubt. Offene Hinweise
+gehst du mit `/plan-hinweise-klaeren` durch. Siehe `vorhaben-ablage.md`,
+Abschnitte „Plan-Prüfung“ und „Vor dem Bauen“.
 
-- **New decision**: add a new ADR under the relevant `docs/adr/` (root for
-  system-wide, `<context>/docs/adr/` for context-scoped — see `domain.md`),
-  only if it meets all three criteria in the `domain-modeling` skill's
-  `ADR-FORMAT.md`, and write it in that format. Everything else, including
-  its "Not an ADR" list, belongs in the story's `spec.md`.
-- **Amends a prior decision**: follow the Amendment rule in `ADR-FORMAT.md`;
-  a reversal or replacement is a supersession, below.
-- **Supersedes a prior decision**: never edit an old ADR's Decision section
-  in place. Add the new ADR, then mark the old one's Status line
-  `Superseded by ADR-000X` for a whole replacement, or
-  `Accepted, <part> superseded by ADR-000X` for a part — ADRs are immutable
-  history, not living docs.
-- **Left work deferred/unfinished**: file it as a `.stories/<story>/issues/`
-  ticket (see `issue-tracker.md`), not just a code comment or chat note —
-  otherwise it's invisible to the next session/agent.
+### Bauen
 
-This is a trusted convention, not a CI-enforced gate — there's no automated
-check for "was this architecturally significant", so judge it yourself, and
-err toward filing the issue when in doubt.
+Wenn du ein Vorhaben oder einen Bauplan bauen sollst (keine Kleinigkeit),
+geh zuerst durch die Sperre „Vor dem Bauen“. Dann empfiehl dem Menschen
+`/bauen <n>`, das ein ganzes Vorhaben in einem Lauf baut, und frag, ob er
+es so laufen lassen will oder ob du direkt baust. Für eine Aufgabe außerhalb
+von `.vorhaben/` gilt keine Sperre: verweise dann auf `/erst-testen` und
+`/code-pruefen`. Den Skill `bauen` startet nur der Mensch. Will er, dass du
+direkt baust, tu das.
+
+Ein Ja auf ein Angebot, das `/bauen` als nächsten Schritt nennt (von
+`/plan-pruefen`, `/plan-hinweise-klaeren` oder `/wie-gehts-weiter`), zählt
+wie ein Start von `/bauen` durch den Menschen. Es erlaubt nur den Aufruf:
+Die Sperre „Vor dem Bauen“ und jeder Halt im Skill bleiben.
+
+### Vor dem Abschluss einer Aufgabe
+
+Eine Aufgabe, deren Commits Dateien außerhalb von `.vorhaben/` und `docs/`
+ändern, braucht ein `/code-pruefen`, bevor sie nach `fertig/` kommt: eine
+Journal-Zeile der Art `code-pruefung` in der `code-pruefung.md` des
+Vorhabens, die bis zu ihrem letzten solchen Commit reicht, und kein Hinweis
+dazu, der noch `offen` ist. Offene Hinweise gehst du mit
+`/code-hinweise-klaeren` durch. Siehe `vorhaben-ablage.md`, Abschnitte
+„Code-Prüfung“ und „Abschluss einer Aufgabe und eines Vorhabens“.
+
+### Am Ende einer Arbeit: Liegengebliebenes aufschreiben
+
+Bleibt am Ende einer Arbeit etwas liegen oder unfertig, schreib es als
+Aufgabe unter `.vorhaben/<vorhaben>/aufgaben/` auf (siehe
+`vorhaben-ablage.md`), nicht nur als Kommentar im Code oder als Satz im
+Chat. Sonst sieht es die nächste Sitzung und der nächste Agent nicht.
+
+Das ist eine Abmachung, keine Prüfung, die ein Programm macht. Entscheide
+selbst, und schreib im Zweifel lieber eine Aufgabe auf.
