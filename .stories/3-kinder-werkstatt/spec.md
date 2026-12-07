@@ -141,7 +141,6 @@ Orten. Danach startet Julian seine nächste Idee mit
 ## Further Notes
 
 - Keine Uncertainty-Tickets, daher keine `Frame impact:`-Zeilen.
-- Nach der Umstellung gibt es `/review-story` und `/review-code` nicht mehr;
-  die Prüfung dieser Story muss daher vor dem Löschen der alten Skills
-  laufen oder mit den neuen (`/plan-pruefen`, `/code-pruefen`) nach dem
-  Umzug.
+- Code-Review-Gate (`AGENTS.md` „Before closing an issue“): für die ganze
+  Umstellung vom Owner ausgesetzt (2026-12-07, R3 in `review.md`). Die
+  Tickets schließen ohne `/review-code`; geprüft wird über die drei Seams.
