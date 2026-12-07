@@ -1,8 +1,8 @@
-# Security rules
+# Sicherheits-Regeln
 
-<!-- Hard rules the Security axis of /review-code checks. -->
+<!-- Feste Regeln, die die Achse `sicherheit` von /code-pruefen prüft. -->
 
-Last reviewed: 2026-12-05
+Zuletzt geprueft: 2026-12-05
 
 Dieses Repo ist ein statisches JavaScript-Spiel, das über GitHub Pages
 ausgeliefert wird. Die Regeln gelten für den Spielcode, die Tests, die
@@ -31,7 +31,7 @@ Skripte und den GitHub-Actions-Workflow.
    standardmäßig nur lesend). Fremde Actions werden auf eine feste Version
    (Commit-SHA oder Versions-Tag einer offiziellen GitHub-Action) gepinnt.
 8. **Nur die Spieldateien veröffentlichen.** Auf GitHub Pages landen nur die
-   Dateien, die das Spiel zum Laufen braucht – nicht `.stories/`, `docs/`,
+   Dateien, die das Spiel zum Laufen braucht – nicht `.vorhaben/`, `docs/`,
    `.claude/`, Tests oder Skripte.
 9. **Keine Laufzeit-Abhängigkeiten aus Paketquellen.** Keine npm-Pakete im
    ausgelieferten Spiel; Werkzeuge für Tests nutzen nur, was Node selbst

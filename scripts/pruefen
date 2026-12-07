@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Der eine Prüfbefehl dieses Repos: was jede Änderung bestehen muss.
+# Die Prüf-Skills und der Pages-Workflow rufen ihn auf.
+# Bleibt still: bei Erfolg keine Ausgabe, bei einem Fehler nur die Ausgabe des
+# Schritts, der fehlschlägt.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+schritt() {
+  local name=$1; shift
+  local ausgabe
+  if ! ausgabe=$("$@" 2>&1); then
+    echo "pruefen: Schritt '$name' ist fehlgeschlagen" >&2
+    echo "$ausgabe" >&2
+    exit 1
+  fi
+}
+
+schritt "Node-Tests" node --test

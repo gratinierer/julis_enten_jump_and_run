@@ -21,10 +21,10 @@ laufen, Pfeil hoch springen; auf dem Handy (quer) die Knöpfe ◀ ▶ ▲.
 Node (ab Version 22) reicht, es gibt keine Abhängigkeiten:
 
 ```
-scripts/check
+scripts/pruefen
 ```
 
-`scripts/check` ist still, wenn alles passt, und zeigt sonst die Ausgabe des
+`scripts/pruefen` ist still, wenn alles passt, und zeigt sonst die Ausgabe des
 fehlgeschlagenen Schritts. Nur die Tests: `node --test`.
 
 ## Veröffentlichung

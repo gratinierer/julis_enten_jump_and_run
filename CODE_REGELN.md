@@ -1,8 +1,8 @@
-# Coding standards
+# Code-Regeln
 
-<!-- Repo-specific conventions the Standards axis of /review-code checks against. The codebase-design skill's MINIMAL-CHANGE.md applies everywhere; add only what is specific here. -->
+<!-- Regeln dieses Repos, die die Achse `code-regeln` von /code-pruefen prüft. Die Grundregeln für kleine Änderungen (MINIMAL-CHANGE.md bei /code-pruefen) gelten überall; hier steht nur, was für dieses Repo dazukommt. -->
 
-Last reviewed: 2026-12-05
+Zuletzt geprueft: 2026-12-05
 
 1. **Reines JavaScript, kein Build.** Moderne JavaScript-Module (`import`/`export`),
    die der Browser direkt lädt. Kein TypeScript, kein Bundler, kein Transpiler,
@@ -23,7 +23,7 @@ Last reviewed: 2026-12-05
    Konfiguration, nicht verstreut im Code.
 7. **Tests am Kern.** Jede Spielregel hat einen Test mit dem eingebauten
    Test-Runner von Node, der den Kern über gescriptete Eingaben treibt und nur
-   sichtbaren Zustand und Ereignisse prüft. `scripts/check` muss grün sein.
+   sichtbaren Zustand und Ereignisse prüft. `scripts/pruefen` muss grün sein.
 8. **Deutsch für das Spiel, Englisch für Werkzeuge erlaubt.** Alle sichtbaren
    Texte sind deutsch. Namen im Code dürfen deutsch oder englisch sein, aber
    innerhalb eines Moduls einheitlich.
