@@ -27,7 +27,7 @@ lokal nummeriert unter `.vorhaben/`. Dazu wird das Repo eingerichtet, wie
 **In:**
 - Alle Einträge in `.claude/skills/` löschen (auch `deliver`,
   `deploy-on-aws`, `wayfinder`, `grill-me`, `VENDORED.md`,
-  `LICENSE-mattpocock`) und die 18 Werkstatt-Skills plus `HERKUNFT.md` und
+  `LICENSE-mattpocock`) und die 17 Werkstatt-Skills plus `HERKUNFT.md` und
   `LIZENZ-mattpocock` 1:1 hineinkopieren.
 - `AGENTS.md` ganz durch `agents-vorlage.md` ersetzen, Haupt-Agent
   **Pettersson**.
